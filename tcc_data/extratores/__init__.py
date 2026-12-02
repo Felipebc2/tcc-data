@@ -20,3 +20,6 @@ class ExtracaoFalhou(Exception):
 
 
 EXTRATORES: dict[str, Callable[[Fonte, Path, datetime], list[ArquivoObtido]]] = {}
+
+
+from . import arquivo_direto  # noqa: F401
