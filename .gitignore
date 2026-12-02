@@ -1,0 +1,10 @@
+.env
+dados/
+.tmp/
+__pycache__/
+.venv/
+logs/
+.superpowers/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
