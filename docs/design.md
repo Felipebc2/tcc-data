@@ -51,7 +51,6 @@ flowchart TD
 | `browser.py` | Chromium pelo Selenium, invisível por padrão |
 | `vault.py` | cópia para o vault e tabela "Estado atual" |
 | `dagBuilder.py` | monta as três DAGs |
-| `cguInventory.py` | sonda o repositório da CGU atrás de outras bases, sem baixar |
 
 ## 3. DAGs
 
@@ -93,6 +92,12 @@ fonte: o ZIP do CEAF se chama `<data>_CEAF.zip`, mas o CSV dentro dele é `<data
 
 Só o arquivo de repasses (`PNAE_Repasses_Alunos_Escolas_Atendidas`) é baixado.
 
+**Medição mensal da API.** Com a chave configurada, toda extração do PNAE consulta a API, qualquer
+que seja a rota que entregou o arquivo, e confere se o link do recurso devolve o arquivo ou uma
+página. O resultado vai para a `observacao` do registro (`API do dados.gov.br: entrega o arquivo`,
+`... link é página, não o arquivo` ou `... falhou (<motivo>)`). É uma medição de acessibilidade da
+via oficial, repetida todo mês. Em 02/12/2026 o link era uma página HTML.
+
 **`powerBiPanel` (Painel Correição).** O Selenium abre o painel, vai à aba "Analítico", aplica o
 filtro "Ministério da Educação" na tabela "Sanções não associadas a procedimentos" e exporta. O
 rodapé da planilha é lido para conferir o filtro aplicado e o aviso de limite de exportação
@@ -120,7 +125,7 @@ download interrompido não deixe resto.
 | `data_referencia` | data do dado declarada pela fonte |
 | `modo` | `automatico` ou `manual` |
 | `execucao` | id da execução do Airflow, `cli` ou `registro retroativo` |
-| `observacao` | `sem mudança`, `extração adicional`, `truncado`, rota usada |
+| `observacao` | `sem mudança`, `extração adicional`, `truncado`, rota usada, resultado da API do dados.gov.br |
 
 Regras do mês: a versão do mês é a primeira extração bem-sucedida. Uma extração posterior com o
 mesmo hash gera só uma linha `sem mudança`, sem guardar o arquivo de novo. Com hash diferente, o
@@ -181,7 +186,8 @@ A interface do Airflow responde só em `127.0.0.1:8080`, com usuário `admin` e 
   registrada.
 - As requisições são sequenciais e com pausa. Em 02/12/2026, cerca de 200 sondagens seguidas ao
   repositório da CGU (inventário de outras bases) fizeram o repositório exigir CAPTCHA; o
-  inventário foi interrompido, e o bloqueio expirou sozinho. A extração mensal faz cerca de dez
+  inventário foi interrompido, e o bloqueio expirou sozinho. O comando de inventário foi removido
+  depois, com o escopo restrito às seis bases. A extração mensal faz cerca de dez
   requisições.
 
 ## 9. Limitações conhecidas
@@ -218,4 +224,5 @@ A interface do Airflow responde só em `127.0.0.1:8080`, com usuário `admin` e 
   a byte à coleta manual de outubro.
 - **02/12/2026, tarde.** Nomes do código traduzidos para o inglês, a DAG única separada em três (uma
   por portal), trava no registro, comandos `make` e variáveis de ambiente em inglês, `make watch` e
-  `make backup`.
+  `make backup`, e a auditoria de simplificação (inventário da CGU removido, ajudantes de download
+  e espera compartilhados, medição mensal da API do dados.gov.br no PNAE).

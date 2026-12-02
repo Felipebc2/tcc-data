@@ -48,7 +48,8 @@ de tarefas qual foi.
   `TCC_VAULT_HOST_DIR` no `.env` (caminho no host); a pasta tem de existir, senão a subida falha.
 - A chave da API do dados.gov.br, quando houver, vai no `.env` como `DATA_GOV_API_KEY=...`. O
   PNAE é baixado primeiro pelo endereço direto do FNDE (`fndeProduct` em `sources.yaml`); se falhar,
-  pela API (com chave) e, por fim, pela página pública (plano B).
+  pela API (com chave) e, por fim, pela página pública (plano B). Com a chave, toda extração também
+  confere se a API entrega o arquivo e anota o resultado na `observacao` do registro.
 
 ## Registro e verificação
 
@@ -73,10 +74,11 @@ make test                                           # testes e lint
 
 ## Inventário da CGU
 
-`inventario/catalogo_portal_2026-12-02.csv` foi extraído da página de lista "download-de-dados" do
-Portal da Transparência, salva manualmente em 02/12/2026 (slug, título e frequência oficial de
-atualização). `.venv/bin/python -m tcc_data cguInventory --output PATH` sonda o repositório de
-arquivos com as candidatas de `inventario/candidatas_cgu.yaml` (aceita `sufixo` ou lista `sufixos`).
+`inventario/` guarda o levantamento de 02/12/2026: o catálogo oficial do Portal da Transparência
+(`catalogo_portal_2026-12-02.csv`, extraído da página "download-de-dados", com slug, título e
+frequência de atualização), a lista de candidatas e o resultado parcial da sondagem. O comando que
+fez a sondagem foi removido quando o escopo ficou restrito às seis bases atuais; ele continua no
+histórico do git.
 
 ## Cópia de segurança
 
