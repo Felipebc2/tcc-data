@@ -128,6 +128,14 @@ configuração de uma base, baixa para a pasta do snapshot e devolve os arquivos
   no Selenium, **sem login** com a conta gov.br do autor (decisão do Claude, a conferir:
   automatizar o login pessoal, possivelmente com verificação em duas etapas, seria se passar por
   usuário humano). Se a página pública não bastar, a falha vira achado de pesquisa.
+  **Ordem das rotas do PNAE (decisão do autor, 02/12/2026):** 1) endereço direto do artefato do
+  FNDE (`.../plataforma-antonieta-de-barros-api/products/data-products/82/artifact`, parâmetro
+  `produto_fnde`), o mesmo que o botão "Exportar artefato" chama; não é documentado, e o autor aceitou
+  usá-lo por ser a requisição que qualquer visitante faz (User-Agent honesto, sem contornar nada);
+  2) API do dados.gov.br, com chave; 3) página pública no Selenium. Cada rota que falha passa à
+  seguinte. O nome do arquivo vem do `Content-Disposition` (só o nome base) e tem de casar com
+  `recurso_contem`. A data de referência fica vazia na rota direta: o `updatedAt` dos metadados
+  não é a data "Arquivo atualizado em" da página.
 - `painel_powerbi`: abre o painel no Selenium, aplica os filtros da configuração, exporta e
   renomeia o `data.xlsx` com um nome descritivo. Na linha de base, só a exportação
   `sancoes_sem_procedimento_mec` (Analítico, sanções sem procedimento, filtro Ministério da

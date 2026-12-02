@@ -19,6 +19,7 @@ fontes:
     params:
       nome_conjunto: "Programa Nacional de Alimentação Escolar (PNAE)"
       recurso_contem: PNAE_Repasses_Alunos_Escolas_Atendidas
+      produto_fnde: 82  # opcional: endereço direto do artefato no FNDE (tentado primeiro)
   - id: sancoes_sem_procedimento_mec
     orgao: correicao
     tipo: painel_powerbi

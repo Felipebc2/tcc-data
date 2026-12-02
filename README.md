@@ -27,8 +27,9 @@ vermelha e a `vault` copia o resto): veja na grade de tarefas qual foi.
   `docker compose exec airflow airflow tasks states-for-dag-run extracao_mensal <run_id>`.
 - O vault é montado em `/vault`; por padrão, a pasta Datasets do autor. Para outra pasta, defina
   `TCC_VAULT_HOST` no `.env` (caminho no host); a pasta tem de existir, senão a subida falha.
-- A chave da API do dados.gov.br, quando houver, vai no `.env` como `DADOS_GOV_CHAVE=...`. Sem
-  ela, o PNAE é baixado pela página pública (plano B).
+- A chave da API do dados.gov.br, quando houver, vai no `.env` como `DADOS_GOV_CHAVE=...`. O
+  PNAE é baixado primeiro pelo endereço direto do FNDE (`produto_fnde` em `fontes.yaml`); se falhar,
+  pela API (com chave) e, por fim, pela página pública (plano B).
 
 ## Registro e verificação
 

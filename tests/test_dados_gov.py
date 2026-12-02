@@ -166,3 +166,61 @@ def test_api_com_formato_mudado_cai_no_plano_b_e_avisa(tmp_path, monkeypatch, ca
     [o] = dados_gov.extrair(FONTE, tmp_path, AGORA)
     assert o.observacao == "via página pública"
     assert "API: AttributeError" in capsys.readouterr().err
+
+
+# --- endereco direto do FNDE (decisao do autor, 02/12/2026) ---
+FONTE_DIRETA = Fonte("pnae_repasses", "fnde", "dados_gov", True, True, {**FONTE.params, "produto_fnde": 82})
+ARTEFATO = dados_gov.ARTEFATO.format(id=82)
+NOME_REAL = "PNAE_Repasses_Alunos_Escolas_Atendidas.txt.gz"
+
+
+def _artefato(nome=NOME_REAL, **kw):
+    kw.setdefault("content_type", "application/gzip")
+    responses.get(ARTEFATO, body=b"conteudo", headers={"Content-Disposition": f'attachment; filename="{nome}"'}, **kw)
+
+
+@responses.activate
+def test_direto_baixa_com_o_nome_do_cabecalho(tmp_path, monkeypatch):
+    monkeypatch.delenv("DADOS_GOV_CHAVE", raising=False)
+    monkeypatch.setattr(dados_gov, "_plano_b", _plano_b_falha)
+    _artefato()
+    [o] = dados_gov.extrair(FONTE_DIRETA, tmp_path, AGORA)
+    assert o.caminho == tmp_path / NOME_REAL and o.caminho.read_bytes() == b"conteudo"
+    assert o.url == ARTEFATO
+    assert o.observacao == "via endereço direto do FNDE (não documentado)"
+    assert responses.calls[0].request.headers["User-Agent"].startswith("tcc-data/")
+
+
+@responses.activate
+def test_direto_html_cai_no_plano_b(tmp_path, monkeypatch):
+    monkeypatch.delenv("DADOS_GOV_CHAVE", raising=False)
+    monkeypatch.setattr(dados_gov, "_plano_b", plano_b_ok)
+    responses.get(ARTEFATO, body="<html>", content_type="text/html")
+    [o] = dados_gov.extrair(FONTE_DIRETA, tmp_path, AGORA)
+    assert o.observacao == "via página pública"
+
+
+@responses.activate
+def test_direto_html_cai_na_api(tmp_path, monkeypatch):
+    monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
+    responses.get(ARTEFATO, status=403)
+    api(conjunto_sintetico())
+    responses.get(ARQUIVO_SINTETICO, body=b"x", content_type="application/gzip")
+    [o] = dados_gov.extrair(FONTE_DIRETA, tmp_path, AGORA)
+    assert o.caminho.name == "repasses_sintetico.txt.gz"
+
+
+@responses.activate
+def test_direto_nome_com_caminho_vira_nome_base(tmp_path):
+    _artefato("../PNAE_Repasses_Alunos_Escolas_Atendidas.gz")
+    [o] = dados_gov._via_direto(FONTE_DIRETA, tmp_path)
+    assert o.caminho == tmp_path / "PNAE_Repasses_Alunos_Escolas_Atendidas.gz"
+
+
+@responses.activate
+def test_direto_nome_diferente_vai_para_a_proxima_rota(tmp_path, monkeypatch):
+    monkeypatch.delenv("DADOS_GOV_CHAVE", raising=False)
+    monkeypatch.setattr(dados_gov, "_plano_b", plano_b_ok)
+    _artefato("outro.txt.gz")
+    [o] = dados_gov.extrair(FONTE_DIRETA, tmp_path, AGORA)
+    assert o.observacao == "via página pública" and not (tmp_path / "outro.txt.gz").exists()
