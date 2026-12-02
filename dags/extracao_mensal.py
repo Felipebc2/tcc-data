@@ -38,6 +38,11 @@ def vault() -> None:
     atualizar_estado_atual(destino / "Datasets.md", ler(REGISTRO))
 
 
+@task(trigger_rule="one_failed", retries=0)  # deixa a execucao vermelha se alguma base falhou
+def alguma_base_falhou() -> None:
+    raise RuntimeError("ao menos uma base falhou: veja a grade de tarefas")
+
+
 with DAG(
     dag_id="extracao_mensal",
     schedule="0 3 1 * *",
@@ -51,3 +56,4 @@ with DAG(
 ):
     bases = [extrair.override(task_id=f.id)(f.id) for f in carregar_fontes(FONTES) if f.ativo]
     bases >> vault()
+    bases >> alguma_base_falhou()

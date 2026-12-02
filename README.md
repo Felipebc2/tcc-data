@@ -17,6 +17,8 @@ por fonte ativa e, no fim, a tarefa `vault`. **Ligue o ambiente todo dia 1º** (
 em que puder, no mesmo mês): se o horário já passou, a execução perdida do mês dispara sozinha
 logo que o Airflow sobe. Não é preciso disparar à mão; uma execução manual (botão *Trigger* na
 interface) cria uma execução extra, que só deve ser usada para repetir uma extração.
+Execução vermelha quer dizer que ao menos uma base falhou (a tarefa `alguma_base_falhou` fica
+vermelha e a `vault` copia o resto): veja na grade de tarefas qual foi.
 
 - Interface: <http://localhost:8080>, usuário `admin`. A senha é gerada na primeira subida:
   `docker compose exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated`.
