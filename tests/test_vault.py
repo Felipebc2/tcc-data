@@ -63,3 +63,13 @@ def test_estado_atual_troca_so_a_secao(tmp_path):
     assert "velha" not in t and "a1.csv" not in t
     assert "| a | `cgu/a2.csv` | 32,4 MB |" in t
     assert "| b | `cgu/b.csv` | 626,0 KB |" in t
+
+
+def test_estado_atual_no_empate_mostra_o_csv_nao_o_zip(tmp_path):
+    md = tmp_path / "Datasets.md"
+    md.write_text("## Estado atual\n\n| velha |\n")
+    em = "2026-12-02T13:01:58.912544-03:00"
+    atualizar_estado_atual(md, [_r("ceis", "cgu/2026-12/zip/20261202_CEIS.zip", em),
+                                _r("ceis", "cgu/2026-12/20261202_CEIS.csv", em)])
+    t = md.read_text()
+    assert "`cgu/2026-12/20261202_CEIS.csv`" in t and ".zip" not in t

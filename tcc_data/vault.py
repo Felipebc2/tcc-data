@@ -35,9 +35,12 @@ def _tamanho(n: int) -> str:
 
 
 def atualizar_estado_atual(md: Path, registros: list[Extracao]) -> None:
+    def chave(r: Extracao):  # no empate de extraido_em, o arquivo de dados ganha do ZIP da CGU
+        return r.extraido_em, "/zip/" not in r.arquivo
+
     ultimas: dict[str, Extracao] = {}
     for r in registros:
-        if r.base not in ultimas or r.extraido_em > ultimas[r.base].extraido_em:
+        if r.base not in ultimas or chave(r) > chave(ultimas[r.base]):
             ultimas[r.base] = r
     linhas = ["| Base | Arquivo | Tamanho | Data de referência | Extraído em | Modo |", "|---|---|---|---|---|---|"]
     for r in ultimas.values():
