@@ -19,7 +19,7 @@ from tcc_data.vault import copyToVault, updateCurrentState
 TZ = "America/Sao_Paulo"
 PROJECT = Path(__file__).resolve().parents[1]
 SOURCES = Path(os.environ.get("TCC_SOURCES", PROJECT / "sources.yaml"))
-ROOT = Path(os.environ.get("TCC_DADOS", PROJECT / "dados"))
+ROOT = Path(os.environ.get("TCC_DATA_DIR", PROJECT / "dados"))
 REGISTRY = PROJECT / "registro" / "extracoes.csv"
 # The December 2026 run already happened under the old dag_id (extracao_mensal); starting on the
 # 2nd keeps these DAGs from firing it again: the first run is 2027-01-01 03:00.
@@ -36,7 +36,7 @@ def extract(sourceId: str) -> None:
 
 @task(trigger_rule="all_done")  # copies what worked even if some base failed
 def vault() -> None:
-    target = Path(os.environ["TCC_VAULT_DATASETS"])
+    target = Path(os.environ["TCC_VAULT_DIR"])
     with registryLock(REGISTRY):  # the three DAGs share the registry and Datasets.md
         for line in copyToVault(REGISTRY, ROOT, target, loadSources(SOURCES)):
             print(line)

@@ -2,7 +2,7 @@
 
 0. Direct address of the FNDE artifact (param `fndeProduct`), the same one the "Exportar
    artefato" button calls; it is not documented (author's decision, 02/12/2026).
-1. The portal's API with DADOS_GOV_CHAVE (environment variable).
+1. The portal's API with DADOS_GOV_API_KEY (environment variable).
 2. Plan B, without a key or without the file through the API: the dataset's public page in
    headless Chromium, no login. The FNDE resource opens the Plataforma Antonieta de Barros, where
    "Exportar artefato" downloads the file.
@@ -184,14 +184,14 @@ def extract(source, folder: Path, now: datetime):
             return _viaDirect(source, folder)
         except (requests.RequestException, _NoFile) as e:
             reasons.append(f"direct: {_reason(e)}")
-    key = (os.environ.get("DADOS_GOV_CHAVE") or "").strip()
+    key = (os.environ.get("DADOS_GOV_API_KEY") or "").strip()
     if key:
         try:
             return _viaApi(source, folder, key)
         except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, _NoFile) as e:
             reasons.append(f"API: {_reason(e)}")
     else:
-        reasons.append("no DADOS_GOV_CHAVE")
+        reasons.append("no DADOS_GOV_API_KEY")
     reason = "; ".join(reasons)
     try:
         fetched = _planB(source, folder)

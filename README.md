@@ -43,8 +43,8 @@ de tarefas qual foi.
   `docker compose exec airflow airflow tasks states-for-dag-run cguExtraction <run_id>`.
 - `make health` mostra o JSON de saúde do Airflow; `make logs` acompanha os logs.
 - O vault é montado em `/vault`; por padrão, a pasta Datasets do autor. Para outra pasta, defina
-  `TCC_VAULT_HOST` no `.env` (caminho no host); a pasta tem de existir, senão a subida falha.
-- A chave da API do dados.gov.br, quando houver, vai no `.env` como `DADOS_GOV_CHAVE=...`. O
+  `TCC_VAULT_HOST_DIR` no `.env` (caminho no host); a pasta tem de existir, senão a subida falha.
+- A chave da API do dados.gov.br, quando houver, vai no `.env` como `DADOS_GOV_API_KEY=...`. O
   PNAE é baixado primeiro pelo endereço direto do FNDE (`fndeProduct` em `sources.yaml`); se falhar,
   pela API (com chave) e, por fim, pela página pública (plano B).
 
@@ -66,7 +66,7 @@ A cópia do vault se confere do mesmo jeito:
 make setup                                          # cria a .venv
 make test                                           # testes e lint
 .venv/bin/python -m tcc_data extract --base ceis    # ou --all
-.venv/bin/python -m tcc_data vault                  # copia para o vault (TCC_VAULT_DATASETS)
+.venv/bin/python -m tcc_data vault                  # copia para o vault (TCC_VAULT_DIR)
 ```
 
 ## Inventário da CGU

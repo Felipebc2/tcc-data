@@ -22,7 +22,7 @@ def extract(args) -> int:
         if not targets:
             print(f"unknown base: {args.base}", file=sys.stderr)
             raise SystemExit(2)
-    root = Path(os.environ.get("TCC_DADOS", "dados"))
+    root = Path(os.environ.get("TCC_DATA_DIR", "dados"))
     failed = False
     for s in targets:
         try:
@@ -57,8 +57,8 @@ def _verify(args) -> int:
 
 def _vault(args) -> int:
     sources = loadSources(Path(os.environ.get("TCC_SOURCES", "sources.yaml")))
-    root = Path(os.environ.get("TCC_DADOS", "dados"))
-    v = os.environ.get("TCC_VAULT_DATASETS")
+    root = Path(os.environ.get("TCC_DATA_DIR", "dados"))
+    v = os.environ.get("TCC_VAULT_DIR")
     vault = Path(v) if v else None
     with registryLock(Path(args.registry)):
         output = copyToVault(Path(args.registry), root, vault, sources)
@@ -98,7 +98,7 @@ def main(argv=None) -> int:
     v.add_argument("--root", required=True, help="folder holding the snapshots (dados or the vault)")
     v.add_argument("--registry", default=REGISTRY)
     v.set_defaults(func=_verify)
-    w = sub.add_parser("vault", help="copy files and registry to the vault (TCC_VAULT_DATASETS)")
+    w = sub.add_parser("vault", help="copy files and registry to the vault (TCC_VAULT_DIR)")
     w.add_argument("--registry", default=REGISTRY)
     w.set_defaults(func=_vault)
     i = sub.add_parser("cguInventory", help="probe CGU's file repository (downloads nothing)")

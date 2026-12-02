@@ -18,16 +18,16 @@ services:
       # local-only login admin/admin (password file created in the Dockerfile)
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow_passwords.json
-      TCC_DADOS: /opt/tcc-data/dados
+      TCC_DATA_DIR: /opt/tcc-data/dados
       TCC_SOURCES: /opt/tcc-data/sources.yaml
-      TCC_VAULT_DATASETS: /vault
+      TCC_VAULT_DIR: /vault
     volumes:
       - ./dags:/opt/tcc-data/dags
       - ./dados:/opt/tcc-data/dados
       - ./registro:/opt/tcc-data/registro
       - ./sources.yaml:/opt/tcc-data/sources.yaml
       - type: bind  # the vault folder must exist: without it startup fails instead of creating an empty one
-        source: "${TCC_VAULT_HOST:-/home/felipebc2/Documents/Obsidian Vault/second-brain/second-brain/3. Efforts/TCC/Datasets}"
+        source: "${TCC_VAULT_HOST_DIR:-/home/felipebc2/Documents/Obsidian Vault/second-brain/second-brain/3. Efforts/TCC/Datasets}"
         target: /vault
         bind:
           create_host_path: false

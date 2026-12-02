@@ -47,7 +47,7 @@ def prepare(tmp_path, monkeypatch, failing=None):
     for i in ("a", "b"):
         y += f"- {{id: {i}, agency: o, type: fake, active: true, vault: true, params: {{}}}}\n"
     monkeypatch.setenv("TCC_SOURCES", str(writeYaml(tmp_path, "sources:\n" + y)))
-    monkeypatch.setenv("TCC_DADOS", str(tmp_path / "dados"))
+    monkeypatch.setenv("TCC_DATA_DIR", str(tmp_path / "dados"))
     monkeypatch.setattr("tcc_data.sources.TYPES", {"directFile", "fake"})
 
     def extract(source, folder, now):
