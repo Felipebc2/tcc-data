@@ -1,5 +1,5 @@
-"""Fixtures montadas a partir do esquema OpenAPI (https://dados.gov.br/v3/api-docs), não capturadas:
-trocar pelas respostas reais quando houver DADOS_GOV_CHAVE (passo 1 da tarefa)."""
+"""Fixtures: respostas reais da API do dados.gov.br (capturadas em 02/12/2026 com chave; sem a chave
+e sem os campos responsavel/emailResponsavel do conjunto)."""
 import gzip
 import json
 from datetime import datetime
@@ -20,36 +20,71 @@ FONTE = Fonte("pnae_repasses", "fnde", "dados_gov", True, True,
               {"nome_conjunto": NOME, "recurso_contem": "PNAE_Repasses_Alunos_Escolas_Atendidas"})
 BUSCA = json.loads((FIX / "dados_gov_busca.json").read_text())
 CONJUNTO = json.loads((FIX / "dados_gov_conjunto.json").read_text())
-ARQUIVO = "https://www.fnde.gov.br/plataforma-antonieta-de-barros-api/products/data-products/82/artifact"
+LINK = "https://www.fnde.gov.br/plataforma-antonieta-de-barros/dados/produtos-de-dados/visualizar/82"
+ARQUIVO_SINTETICO = "https://exemplo.invalido/sintetico/repasses.txt.gz"
 
 
-def api():
+def api(conjunto=CONJUNTO):
     responses.get(dados_gov.API, json=BUSCA)
-    responses.get(f"{dados_gov.API}/{CONJUNTO['id']}", json=CONJUNTO)
+    responses.get(f"{dados_gov.API}/{conjunto['id']}", json=conjunto)
+
+
+def conjunto_sintetico():
+    """SINTETICO: o recurso de repasses apontando direto para um arquivo (o real aponta para uma pagina)."""
+    c = json.loads(json.dumps(CONJUNTO))
+    r = next(r for r in c["recursos"] if r["link"] == LINK)
+    r.update(link=ARQUIVO_SINTETICO, nomeArquivo="repasses_sintetico.txt.gz",
+             dataUltimaAtualizacaoArquivo="2026-04-08T15:51:46")
+    return c
+
+
+def plano_b_ok(f, p):
+    return [ArquivoObtido(p / "y", "u")]
+
+
+def test_fixture_real_so_um_recurso_de_repasses():
+    achados = [r["titulo"] for r in CONJUNTO["recursos"]
+               if dados_gov.casa(FONTE.params["recurso_contem"], r["titulo"], r["link"], r["nomeArquivo"])]
+    assert achados == ["PNAE Repasses, Alunos e Escolas Atendidas"]
 
 
 @responses.activate
-def test_escolhe_recurso_de_repasses(tmp_path, monkeypatch):
+def test_api_real_link_e_pagina_cai_no_plano_b(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
     api()
-    responses.get(ARQUIVO, body=gzip.compress(b"a;b\n"), content_type="application/gzip")
+    responses.get(LINK, body="<html>", content_type="text/html; charset=utf-8")
+    monkeypatch.setattr(dados_gov, "_plano_b", plano_b_ok)
+    with pytest.raises(dados_gov._SemArquivo, match="é uma página"):
+        dados_gov._via_api(FONTE, tmp_path, "chave-teste")
     [o] = dados_gov.extrair(FONTE, tmp_path, AGORA)
-    assert o.caminho == tmp_path / "PNAE_Repasses_Alunos_Escolas_Atendidas.txt.gz"
+    assert o.observacao == "via página pública"
+    assert f"API: o link do recurso é uma página, não o arquivo: {LINK}" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == []  # nada parcial para o esperar_download do plano B
+
+
+@responses.activate
+def test_recurso_com_link_direto_sintetico(tmp_path, monkeypatch):
+    monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
+    api(conjunto_sintetico())
+    responses.get(ARQUIVO_SINTETICO, body=gzip.compress(b"a;b\n"), content_type="application/gzip")
+    [o] = dados_gov.extrair(FONTE, tmp_path, AGORA)
+    assert o.caminho == tmp_path / "repasses_sintetico.txt.gz"
     assert gzip.decompress(o.caminho.read_bytes()) == b"a;b\n"
-    assert (o.url, o.data_referencia) == (ARQUIVO, "2026-04-08")
+    assert (o.url, o.data_referencia) == (ARQUIVO_SINTETICO, "2026-04-08")
 
 
 @responses.activate
 def test_chave_vai_no_cabecalho(tmp_path, monkeypatch):
     monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
     api()
-    responses.get(ARQUIVO, body=b"x", content_type="application/gzip")
+    responses.get(LINK, body="<html>", content_type="text/html")
+    monkeypatch.setattr(dados_gov, "_plano_b", plano_b_ok)
     dados_gov.extrair(FONTE, tmp_path, AGORA)
-    busca, detalhe, arquivo = responses.calls
+    busca, detalhe, pagina = responses.calls
     assert busca.request.params == {"nomeConjuntoDados": NOME, "pagina": "1"}
     for c in (busca, detalhe):
         assert c.request.headers["chave-api-dados-abertos"] == "chave-teste"
-    assert "chave-api-dados-abertos" not in arquivo.request.headers  # outro host
+    assert "chave-api-dados-abertos" not in pagina.request.headers  # outro host
     assert all(c.request.headers["User-Agent"].startswith("tcc-data/") for c in responses.calls)
 
 
@@ -64,16 +99,6 @@ def test_sem_chave_usa_plano_b(tmp_path, monkeypatch):
     [o] = dados_gov.extrair(FONTE, tmp_path, AGORA)
     assert chamadas == ["pnae_repasses"]
     assert o.observacao == "via página pública"
-
-
-@responses.activate
-def test_api_sem_arquivo_cai_no_plano_b_sem_lixo(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
-    api()
-    responses.get(ARQUIVO, body="<html>", content_type="text/html")  # link e uma pagina, nao o arquivo
-    monkeypatch.setattr(dados_gov, "_plano_b", lambda f, p: [ArquivoObtido(p / "y", "u")])
-    dados_gov.extrair(FONTE, tmp_path, AGORA)
-    assert list(tmp_path.iterdir()) == []  # nada parcial para o esperar_download do plano B
 
 
 def test_tudo_falha(tmp_path, monkeypatch):
@@ -102,9 +127,9 @@ def test_registrado():
 @responses.activate
 def test_chave_sem_espacos(tmp_path, monkeypatch):
     monkeypatch.setenv("DADOS_GOV_CHAVE", " chave-teste\n")
-    monkeypatch.setattr(dados_gov, "_plano_b", _plano_b_falha)
+    monkeypatch.setattr(dados_gov, "_plano_b", plano_b_ok)
     api()
-    responses.get(ARQUIVO, body=b"x", content_type="application/gzip")
+    responses.get(LINK, body="<html>", content_type="text/html")
     dados_gov.extrair(FONTE, tmp_path, AGORA)
     assert responses.calls[0].request.headers["chave-api-dados-abertos"] == "chave-teste"
 

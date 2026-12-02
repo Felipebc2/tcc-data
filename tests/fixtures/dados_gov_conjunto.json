@@ -1,28 +1,126 @@
 {
-  "id": "e0b3c652-c269-46e7-b3af-721506fe5736",
-  "titulo": "Programa Nacional de Alimentação Escolar (PNAE)",
-  "nome": "programa-nacional-de-alimentacao-escolar-pnae",
-  "organizacao": "FNDE - Fundo Nacional de Desenvolvimento da Educação",
-  "recursos": [
-    {
-      "id": "r-80",
-      "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
-      "titulo": "Demonstrativo de Receitas e Despesas do Programa Alimentação Escolar (PNAE) - 2013 a 2025",
-      "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros-api/products/data-products/80/artifact",
-      "nomeArquivo": "Demonstrativo_Receitas_e_Despesas_PNAE_2013_a_2025.txt.gz",
-      "formato": "GZ",
-      "tipo": "DADOS",
-      "dataUltimaAtualizacaoArquivo": "05/05/2026"
-    },
-    {
-      "id": "r-82",
-      "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
-      "titulo": "PNAE Repasses, Alunos e Escolas Atendidas",
-      "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros-api/products/data-products/82/artifact",
-      "nomeArquivo": "PNAE_Repasses_Alunos_Escolas_Atendidas.txt.gz",
-      "formato": "GZ",
-      "tipo": "DADOS",
-      "dataUltimaAtualizacaoArquivo": "08/04/2026"
-    }
-  ]
+ "id": "e0b3c652-c269-46e7-b3af-721506fe5736",
+ "titulo": "Programa Nacional de Alimentação Escolar (PNAE)",
+ "nome": "programa-nacional-de-alimentacao-escolar-pnae",
+ "organizacao": "fundo-nacional-de-desenvolvimento-da-educacao",
+ "descricao": "O Programa Nacional de Alimentação Escolar (PNAE) oferece alimentação escolar e ações de educação alimentar e nutricional a estudantes de todas as etapas da educação básica pública. O governo federal repassa, a estados, municípios e escolas federais, valores financeiros de caráter suplementar efetuados em 10 parcelas mensais (de fevereiro a novembro) para a cobertura de 200 dias letivos, conforme o número de matriculados em cada rede de ensino.",
+ "licenca": "cc-by",
+ "periodicidade": "SOB_DEMANDA",
+ "temas": [
+  {
+   "name": "educacao",
+   "title": "Educação"
+  }
+ ],
+ "tags": [
+  {
+   "id": "5a6d3b3b-7db1-473c-aa76-1b1e0dc48686",
+   "name": "Alimentação Escolar",
+   "display_name": null
+  },
+  {
+   "id": "26d5cd96-f3d2-4085-9722-4153b0152c23",
+   "name": "Educação",
+   "display_name": null
+  }
+ ],
+ "coberturaTemporalInicio": null,
+ "coberturaTemporalFim": null,
+ "coberturaEspacial": "FEDERAL",
+ "valorCoberturaEspacial": null,
+ "granularidadeEspacial": "FEDERAL",
+ "versao": "2.0",
+ "atualizacaoVersao": true,
+ "visibilidade": "PUBLICA",
+ "descontinuado": false,
+ "dataDescontinuacao": null,
+ "reuso": false,
+ "recursos": [
+  {
+   "dataCatalogacao": "15/09/2022",
+   "dataUltimaAtualizacaoArquivo": "Indisponível (Cabeçalho 'Last-modified' não encontrado ou inválido)",
+   "tamanho": 0,
+   "nomeArquivo": null,
+   "quantidadeDownloads": null,
+   "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
+   "formato": "GZ",
+   "tipo": "DADOS",
+   "numOrdem": null,
+   "descricao": "De 1980 a 2025. Cadastro dos Nutricionistas contratados para execução do Programa Nacional de Alimentação Escolar - PNAE.",
+   "titulo": "Cadastro de Nutricionistas - PNAE",
+   "id": "61722c9a-cdb9-4f44-a745-4246b63bbd15",
+   "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros/dados/produtos-de-dados/visualizar/29"
+  },
+  {
+   "dataCatalogacao": "15/09/2022",
+   "dataUltimaAtualizacaoArquivo": "Indisponível (Cabeçalho 'Last-modified' não encontrado ou inválido)",
+   "tamanho": 0,
+   "nomeArquivo": null,
+   "quantidadeDownloads": null,
+   "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
+   "formato": "GZ",
+   "tipo": "DADOS",
+   "numOrdem": null,
+   "descricao": "Identificação quanto à existência do Conselho de Alimentação Escolar, contendo os nomes dos membros, cargos, segmento que representa período de mandatos, telefone do CAE e e-mail do CAE.",
+   "titulo": "Conselho de Alimentação Escolar",
+   "id": "8f69270e-a44a-45f0-b805-13a85ff1a8e2",
+   "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros/dados/produtos-de-dados/visualizar/30"
+  },
+  {
+   "dataCatalogacao": "15/09/2022",
+   "dataUltimaAtualizacaoArquivo": "Indisponível (Cabeçalho 'Last-modified' não encontrado ou inválido)",
+   "tamanho": 0,
+   "nomeArquivo": null,
+   "quantidadeDownloads": null,
+   "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
+   "formato": "GZ",
+   "tipo": "DADOS",
+   "numOrdem": null,
+   "descricao": "Repasses, Alunos e Escolas Atendidas do Programa Nacional de Alimentação Escolar - PNAE repassados aos estados e municípios.",
+   "titulo": "PNAE Repasses, Alunos e Escolas Atendidas",
+   "id": "bc4a9605-42fa-4d7e-98ec-8740c6d2a978",
+   "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros/dados/produtos-de-dados/visualizar/82"
+  },
+  {
+   "dataCatalogacao": "05/05/2026",
+   "dataUltimaAtualizacaoArquivo": "Indisponível (Cabeçalho 'Last-modified' não encontrado ou inválido)",
+   "tamanho": 0,
+   "nomeArquivo": null,
+   "quantidadeDownloads": null,
+   "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
+   "formato": "GZ",
+   "tipo": "DADOS",
+   "numOrdem": null,
+   "descricao": "Demonstrativo de Receitas e Despesas do Programa Alimentação Escolar (PNAE) no período de 2011 a 2012",
+   "titulo": "Demonstrativo de Receitas e Despesas do Programa Alimentação Escolar (PNAE) no período de 2011 a 2012",
+   "id": "80bf8573-3e3e-4e59-a648-7981878ef27e",
+   "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros/dados/produtos-de-dados/visualizar/81"
+  },
+  {
+   "dataCatalogacao": "05/05/2026",
+   "dataUltimaAtualizacaoArquivo": "Indisponível (Cabeçalho 'Last-modified' não encontrado ou inválido)",
+   "tamanho": 0,
+   "nomeArquivo": null,
+   "quantidadeDownloads": null,
+   "idConjuntoDados": "e0b3c652-c269-46e7-b3af-721506fe5736",
+   "formato": "GZ",
+   "tipo": "DADOS",
+   "numOrdem": null,
+   "descricao": "Demonstrativo de Receitas e Despesas do Programa Alimentação Escolar (PNAE) - 2013 a 2025",
+   "titulo": "Demonstrativo de Receitas e Despesas do Programa Alimentação Escolar (PNAE) - 2013 a 2025",
+   "id": "f783ace3-9cd9-4a90-ae3f-8e1d969e082b",
+   "link": "https://www.fnde.gov.br/plataforma-antonieta-de-barros/dados/produtos-de-dados/visualizar/80"
+  }
+ ],
+ "conjuntoDadosAssociados": [],
+ "dataUltimaAtualizacaoMetadados": "21/05/2026 14:16:40",
+ "dataUltimaAtualizacaoArquivo": "Indisponível",
+ "dataCatalogacao": "29/05/2019 02:29:59",
+ "atualizado": "Atualização não verificável",
+ "dadosRacaEtnia": false,
+ "dadosGenero": false,
+ "observanciaLegal": "Público",
+ "dadosAbertos": "Sim",
+ "selo": "Bronze",
+ "origemCadastro": "Portal"
 }
