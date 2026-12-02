@@ -152,11 +152,17 @@ def extract(source, folder: Path, now: datetime):
     finally:
         d.quit()
     target = downloaded.rename(folder / p["fileName"])
-    filters = footer(target)
-    if p["agencyFilter"] not in filters:
-        raise ExtractionFailed(f"{source.id}: the filter {p['agencyFilter']!r} is not in the footer")
-    note = "truncado" if TRUNCATED_WARNING in filters else ""
-    return [FetchedFile(target, p["url"], ref, note)]
+    return [FetchedFile(target, p["url"], ref, checkExport(target, p["agencyFilter"], source.id))]
+
+
+def checkExport(xlsx: Path, agency: str, sourceId: str) -> str:
+    """Registry note for an export: refuses one without the agency filter, flags truncation."""
+    filters = footer(xlsx)
+    # " is <agency>" only exists in Power BI's "Applied filters" line; the data rows of the footer
+    # window also carry the agency name, so the bare name would pass an unfiltered export
+    if f" is {agency}" not in filters:
+        raise ExtractionFailed(f"{sourceId}: the filter {agency!r} is not in the footer")
+    return "truncado" if TRUNCATED_WARNING in filters else ""
 
 
 EXTRACTORS["powerBiPanel"] = extract
