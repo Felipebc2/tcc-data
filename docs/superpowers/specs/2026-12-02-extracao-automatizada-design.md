@@ -2,6 +2,11 @@
 
 # Extração automatizada das bases: documento de desenho
 
+> **Nota (02/12/2026):** os nomes do código foram traduzidos para o inglês em camelCase (por
+> exemplo `fontes.yaml` → `sources.yaml`, `verificar` → `verify`) e a DAG `extracao_mensal` foi
+> dividida em uma DAG por portal (`cguExtraction`, `fndeExtraction`, `correicaoExtraction`). Os
+> dados gravados não mudaram. Este documento é histórico: os nomes abaixo são os da época.
+
 Desenho acordado com o autor em 02/12/2026. Quando o repositório próprio existir, este documento
 vai para `docs/` dele, e esta nota passa a ser uma cópia.
 
