@@ -16,4 +16,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t tcc-data-airflow .
-      - run: docker run --rm tcc-data-airflow python -m pytest -p no:cacheprovider tests/test_dag.py
+      - run: docker run --rm tcc-data-airflow python -m pytest -p no:cacheprovider tests/testDags.py

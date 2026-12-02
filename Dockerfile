@@ -11,5 +11,5 @@ ENV TCC_CHROME_BIN=/usr/bin/chromium \
 COPY --chown=airflow:0 . /opt/tcc-data
 USER airflow
 WORKDIR /opt/tcc-data
-# fixa o apache-airflow da imagem para o pip nao troca-lo ao resolver as dependencias do pacote
+# pins the image's apache-airflow so pip does not swap it while resolving the package's dependencies
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -e . pytest

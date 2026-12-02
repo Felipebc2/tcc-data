@@ -14,5 +14,11 @@ dev = ["pytest", "responses", "ruff"]
 [tool.setuptools.packages.find]
 include = ["tcc_data*"]
 
+[tool.ruff.lint]
+# the code uses camelCase names, including module names
+ignore = ["N8", "N999"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+python_files = ["test*.py"]
+python_functions = ["test*"]

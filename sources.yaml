@@ -1,0 +1,33 @@
+sources:
+  - {id: ceis, agency: cgu, type: directFile, active: true, vault: true,
+     params: {dataset: ceis, suffix: CEIS, probeDays: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{dataset}/{date}_{suffix}.zip"}}
+  - {id: cnep, agency: cgu, type: directFile, active: true, vault: true,
+     params: {dataset: cnep, suffix: CNEP, probeDays: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{dataset}/{date}_{suffix}.zip"}}
+  - {id: ceaf, agency: cgu, type: directFile, active: true, vault: true,
+     params: {dataset: ceaf, suffix: CEAF, probeDays: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{dataset}/{date}_{suffix}.zip"}}
+  - {id: cepim, agency: cgu, type: directFile, active: true, vault: true,
+     params: {dataset: cepim, suffix: CEPIM, probeDays: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{dataset}/{date}_{suffix}.zip"}}
+  - id: pnae_repasses
+    agency: fnde
+    type: dadosGov
+    active: true
+    vault: true
+    params:
+      datasetName: "Programa Nacional de Alimentação Escolar (PNAE)"
+      resourceContains: PNAE_Repasses_Alunos_Escolas_Atendidas
+      fndeProduct: 82  # optional: direct address of the FNDE artifact (tried first)
+  - id: sancoes_sem_procedimento_mec
+    agency: correicao
+    type: powerBiPanel
+    active: true
+    vault: true
+    params:
+      url: https://centralpaineis.cgu.gov.br/visualizar/corregedorias
+      tab: Analítico
+      table: Sanções não associadas a procedimentos
+      agencyFilter: Ministério da Educação
+      fileName: sancoes_sem_procedimento_mec.xlsx
