@@ -4,8 +4,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -e '.[dev]'
@@ -14,6 +14,6 @@ jobs:
   dag:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t tcc-data-airflow .
       - run: docker run --rm tcc-data-airflow python -m pytest -p no:cacheprovider tests/testDags.py
