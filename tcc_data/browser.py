@@ -8,9 +8,9 @@ from selenium import webdriver
 from tcc_data import USER_AGENT
 
 
-def openChromium(downloadDir: Path, headless: bool = True) -> "webdriver.Chrome":
+def openChromium(downloadDir: Path) -> "webdriver.Chrome":
     options = webdriver.ChromeOptions()
-    if headless and os.environ.get("TCC_SHOW_BROWSER") != "1":  # 1 = watch it run (needs a display)
+    if os.environ.get("TCC_SHOW_BROWSER") != "1":  # 1 = watch it run (needs a display)
         options.add_argument("--headless=new")
     options.add_argument(f"--user-agent={USER_AGENT}")
     options.add_argument("--window-size=1600,1000")

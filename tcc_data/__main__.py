@@ -69,21 +69,6 @@ def _vault(args) -> int:
     return 0
 
 
-def _cguInventory(args) -> int:
-    import yaml
-
-    from tcc_data.cguInventory import inventory, write
-
-    candidates = yaml.safe_load(Path(args.candidates).read_text(encoding="utf-8"))
-    errors = []
-    rows = inventory(candidates, datetime.now(ZoneInfo("America/Sao_Paulo")), errors)
-    write(rows, Path(args.output))
-    ok = sum(r["disponivel"] for r in rows)
-    print(f"{ok} available / {len(rows) - ok - len(errors)} missing (403) / "
-          f"{len(errors)} errors -> {args.output}")
-    return 1 if errors else 0
-
-
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tcc_data")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -101,10 +86,6 @@ def main(argv=None) -> int:
     w = sub.add_parser("vault", help="copy files and registry to the vault (TCC_VAULT_DIR)")
     w.add_argument("--registry", default=REGISTRY)
     w.set_defaults(func=_vault)
-    i = sub.add_parser("cguInventory", help="probe CGU's file repository (downloads nothing)")
-    i.add_argument("--output", required=True)
-    i.add_argument("--candidates", default="inventario/candidatas_cgu.yaml")
-    i.set_defaults(func=_cguInventory)
     args = p.parse_args(argv)
     return args.func(args)
 

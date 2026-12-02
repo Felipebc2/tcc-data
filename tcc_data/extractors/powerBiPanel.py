@@ -12,16 +12,13 @@ from pathlib import Path
 
 from openpyxl import load_workbook
 from selenium.common.exceptions import (
-    StaleElementReferenceException,
-    TimeoutException,
     WebDriverException,
 )
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
 
 from tcc_data.browser import openChromium, waitForDownload
-from tcc_data.extractors import EXTRACTORS, ExtractionFailed, FetchedFile
+from tcc_data.extractors import EXTRACTORS, ExtractionFailed, FetchedFile, waitFor
 
 # Selectors checked on 02/12/2026 (Chrome 158 headless, --lang=en-US).
 IFRAME = "iframe[src*='app.powerbi.com']"
@@ -70,11 +67,7 @@ def referenceDay(text: str) -> str:
 
 
 def _wait(d, condition, step):
-    try:
-        return WebDriverWait(d, WAIT_S, poll_frequency=1,
-                             ignored_exceptions=[StaleElementReferenceException]).until(condition)
-    except TimeoutException as e:
-        raise ExtractionFailed(f"panel: timed out at '{step}'") from e
+    return waitFor(d, condition, step, "panel", WAIT_S)
 
 
 def _click(d, element):
