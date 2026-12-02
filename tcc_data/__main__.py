@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 from tcc_data.executar import executar_base
 from tcc_data.fontes import carregar_fontes
 from tcc_data.registro import ler, sha256_arquivo
+from tcc_data.vault import atualizar_estado_atual, copiar_para_vault
 
 
 def extrair(args) -> int:
@@ -52,6 +53,19 @@ def _verificar(args) -> int:
     return 1 if problemas else 0
 
 
+def _vault(args) -> int:
+    fontes = carregar_fontes(Path(os.environ.get("TCC_FONTES", "fontes.yaml")))
+    raiz = Path(os.environ.get("TCC_DADOS", "dados"))
+    v = os.environ.get("TCC_VAULT_DATASETS")
+    vault = Path(v) if v else None
+    saida = copiar_para_vault(Path(args.registro), raiz, vault, fontes)
+    for linha in saida:
+        print(linha)
+    if vault and vault.is_dir() and (vault / "Datasets.md").is_file():
+        atualizar_estado_atual(vault / "Datasets.md", ler(Path(args.registro)))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tcc_data")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -66,6 +80,9 @@ def main(argv=None) -> int:
     v.add_argument("--raiz", required=True)
     v.add_argument("--registro", default="registro/extracoes.csv")
     v.set_defaults(func=_verificar)
+    w = sub.add_parser("vault")
+    w.add_argument("--registro", default="registro/extracoes.csv")
+    w.set_defaults(func=_vault)
     args = p.parse_args(argv)
     return args.func(args)
 
