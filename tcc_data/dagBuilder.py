@@ -1,6 +1,7 @@
-"""Monthly extraction: one task per active source of sources.yaml and, at the end, the vault copy.
+"""Shared builder of the monthly DAGs, one per portal (imported only by the files in dags/).
 
-Airflow only schedules; all the work lives in the functions of the tcc_data package.
+Each DAG has one task per active source of its agency in sources.yaml and, at the end, the vault
+copy. Airflow only schedules; all the work lives in the functions of the tcc_data package.
 """
 import os
 from datetime import datetime, timedelta
@@ -20,6 +21,9 @@ PROJECT = Path(__file__).resolve().parents[1]
 SOURCES = Path(os.environ.get("TCC_SOURCES", PROJECT / "sources.yaml"))
 ROOT = Path(os.environ.get("TCC_DADOS", PROJECT / "dados"))
 REGISTRY = PROJECT / "registro" / "extracoes.csv"
+# The December 2026 run already happened under the old dag_id (extracao_mensal); starting on the
+# 2nd keeps these DAGs from firing it again: the first run is 2027-01-01 03:00.
+START = pendulum.datetime(2026, 12, 2, tz=TZ)
 
 
 @task
@@ -43,17 +47,21 @@ def anySourceFailed() -> None:
     raise RuntimeError("at least one base failed: see the task grid")
 
 
-with DAG(
-    dag_id="extracao_mensal",
-    schedule="0 3 1 * *",
-    start_date=pendulum.datetime(2026, 12, 1, tz=TZ),
-    catchup=False,
-    max_active_runs=1,
-    max_active_tasks=1,
-    is_paused_upon_creation=False,
-    default_args={"retries": 2, "retry_delay": timedelta(minutes=10)},
-    tags=["tcc"],
-):
-    bases = [extract.override(task_id=s.id)(s.id) for s in loadSources(SOURCES) if s.active]
-    bases >> vault()
-    bases >> anySourceFailed()
+def buildDag(dagId: str, agency: str, description: str) -> DAG:
+    with DAG(
+        dag_id=dagId,
+        description=description,
+        schedule="0 3 1 * *",
+        start_date=START,
+        catchup=False,
+        max_active_runs=1,
+        max_active_tasks=1,
+        is_paused_upon_creation=False,
+        default_args={"retries": 2, "retry_delay": timedelta(minutes=10)},
+        tags=["tcc", agency],
+    ) as dag:
+        bases = [extract.override(task_id=s.id)(s.id)
+                 for s in loadSources(SOURCES) if s.active and s.agency == agency]
+        bases >> vault()
+        bases >> anySourceFailed()
+    return dag
