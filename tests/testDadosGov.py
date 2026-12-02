@@ -57,8 +57,8 @@ def testRealApiLinkIsPageFallsToPlanB(tmp_path, monkeypatch, capsys):
     with pytest.raises(dadosGov._NoFile, match="is a page"):
         dadosGov._viaApi(SOURCE, tmp_path, "chave-teste")
     [f] = dadosGov.extract(SOURCE, tmp_path, NOW)
-    assert f.note == "via página pública"
-    assert f"API: the resource link is a page, not the file: {LINK}" in capsys.readouterr().err
+    assert f.note == f"via página pública; {dadosGov.API_PAGE}"
+    assert dadosGov.API_PAGE in capsys.readouterr().err
     assert list(tmp_path.iterdir()) == []  # nothing partial for plan B's waitForDownload
 
 
@@ -164,8 +164,8 @@ def testApiWithChangedFormatFallsToPlanBAndWarns(tmp_path, monkeypatch, capsys):
     responses.get(dadosGov.API, json={"registros": []})  # it was a list
     monkeypatch.setattr(dadosGov, "_planB", lambda f, p: [FetchedFile(p / "y", "u")])
     [f] = dadosGov.extract(SOURCE, tmp_path, NOW)
-    assert f.note == "via página pública"
-    assert "API: AttributeError" in capsys.readouterr().err
+    assert f.note == "via página pública; API do dados.gov.br: falhou (AttributeError)"
+    assert "falhou (AttributeError)" in capsys.readouterr().err
 
 
 # --- FNDE direct address (author's decision, 02/12/2026) ---
@@ -208,6 +208,7 @@ def testDirectFailureFallsToApi(tmp_path, monkeypatch):
     responses.get(SYNTHETIC_FILE, body=b"x", content_type="application/gzip")
     [f] = dadosGov.extract(DIRECT_SOURCE, tmp_path, NOW)
     assert f.path.name == "repasses_sintetico.txt.gz"
+    assert f.note == dadosGov.API_DELIVERS
 
 
 @responses.activate
@@ -224,3 +225,16 @@ def testDirectDifferentNameGoesToNextRoute(tmp_path, monkeypatch):
     _artifact("outro.txt.gz")
     [f] = dadosGov.extract(DIRECT_SOURCE, tmp_path, NOW)
     assert f.note == "via página pública" and not (tmp_path / "outro.txt.gz").exists()
+
+
+@responses.activate
+def testDirectRouteStillMeasuresTheApi(tmp_path, monkeypatch):
+    """The direct route delivers the file, and the note records what the official API did this month."""
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
+    monkeypatch.setattr(dadosGov, "_planB", _planBFails)
+    _artifact()
+    api()
+    responses.get(LINK, body="<html>", content_type="text/html; charset=utf-8")
+    [f] = dadosGov.extract(DIRECT_SOURCE, tmp_path, NOW)
+    assert f.path.name == REAL_NAME
+    assert f.note == f"via endereço direto do FNDE (não documentado); {dadosGov.API_PAGE}"

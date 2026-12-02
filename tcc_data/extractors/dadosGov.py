@@ -1,11 +1,15 @@
 """Resource of a dados.gov.br dataset (FNDE's PNAE).
 
 0. Direct address of the FNDE artifact (param `fndeProduct`), the same one the "Exportar
-   artefato" button calls; it is not documented (author's decision, 02/12/2026).
+   artefato" button calls; it is not documented (project decision, 02/12/2026).
 1. The portal's API with DATA_GOV_API_KEY (environment variable).
 2. Plan B, without a key or without the file through the API: the dataset's public page in
    headless Chromium, no login. The FNDE resource opens the Plataforma Antonieta de Barros, where
    "Exportar artefato" downloads the file.
+
+With a key, the API is checked on every extraction, whatever route delivers the file, and the
+outcome goes to the registry note: a monthly measurement of whether the official API delivers the
+data (on 02/12/2026 its resource link was an HTML page, not the file).
 """
 import os
 import re
@@ -22,7 +26,13 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from tcc_data import USER_AGENT
 from tcc_data.browser import openChromium, waitForDownload
-from tcc_data.extractors import EXTRACTORS, ExtractionFailed, FetchedFile
+from tcc_data.extractors import (
+    EXTRACTORS,
+    ExtractionFailed,
+    FetchedFile,
+    download,
+    waitFor,
+)
 
 API = "https://dados.gov.br/dados/api/publico/conjuntos-dados"
 PAGE = "https://dados.gov.br/dados/conjuntos-dados/{slug}"
@@ -36,6 +46,10 @@ EXPORT = 'button[aria-label="Exportar artefato"]'  # Plataforma Antonieta de Bar
 UPDATED = "[data-testid=artifact-updatedAt]"  # "Arquivo atualizado em: 08/04/2026 - 15:51:46"
 WAIT_S = 60
 DOWNLOAD_S = 300
+# registry notes (data, kept in Portuguese)
+API_DELIVERS = "API do dados.gov.br: entrega o arquivo"
+API_PAGE = "API do dados.gov.br: link é página, não o arquivo"
+API_ERRORS = (requests.RequestException, ValueError, KeyError, TypeError, AttributeError)
 
 
 def _words(text):
@@ -64,7 +78,8 @@ class _NoFile(Exception):
     pass
 
 
-def _viaApi(source, folder, key):
+def _apiResource(source, key):
+    """(link, file name, reference date) of the resource, found through the API."""
     p = source.params
     h = {"User-Agent": USER_AGENT, "chave-api-dados-abertos": key}
     r = requests.get(API, params={"nomeConjuntoDados": p["datasetName"], "pagina": 1},
@@ -84,26 +99,41 @@ def _viaApi(source, folder, key):
     name = PurePosixPath(resource.get("nomeArquivo") or link.split("?")[0]).name
     if not name:
         raise _NoFile(f"resource without a file name: {link}")
+    return link, name, isoDate(resource.get("dataUltimaAtualizacaoArquivo"))
+
+
+def _isPage(r):
+    return r.headers.get("Content-Type", "").startswith("text/html")
+
+
+def _apiCheck(source, key) -> str:
+    """Registry note on whether the API delivers the file (downloads nothing)."""
+    try:
+        link, _, _ = _apiResource(source, key)
+        # the key stays at dados.gov.br: the file is on another host
+        with requests.get(link, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT, stream=True) as r:
+            r.raise_for_status()
+            return API_PAGE if _isPage(r) else API_DELIVERS
+    except (*API_ERRORS, _NoFile) as e:
+        return f"API do dados.gov.br: falhou ({_reason(e)})"
+
+
+def _viaApi(source, folder, key):
+    link, name, ref = _apiResource(source, key)
     target = folder / name
-    # the key stays at dados.gov.br: the file is on another host
     with requests.get(link, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT, stream=True) as r:
         r.raise_for_status()
-        if r.headers.get("Content-Type", "").startswith("text/html"):
+        if _isPage(r):
             raise _NoFile(f"the resource link is a page, not the file: {link}")
-        try:
-            with open(target, "wb") as f:
-                f.writelines(r.iter_content(1 << 20))
-        except BaseException:
-            target.unlink(missing_ok=True)  # plan B expects the folder empty
-            raise
-    return [FetchedFile(target, link, isoDate(resource.get("dataUltimaAtualizacaoArquivo")))]
+        download(r, target)  # a partial file is removed: plan B expects the folder empty
+    return [FetchedFile(target, link, ref)]
 
 
 def _viaDirect(source, folder):
     url = ARTIFACT.format(id=source.params["fndeProduct"])
     with requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=TIMEOUT, stream=True) as r:
         r.raise_for_status()
-        if r.headers.get("Content-Type", "").startswith("text/html"):
+        if _isPage(r):
             raise _NoFile("the address returned a page, not the file")
         m = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";]+)', r.headers.get("Content-Disposition", ""))
         name = PurePosixPath(unquote(m[1]).replace("\\", "/")).name if m else ""
@@ -112,21 +142,13 @@ def _viaDirect(source, folder):
         if not matches(source.params["resourceContains"], name):
             raise _NoFile(f"would download {name!r}, expected {source.params['resourceContains']!r}")
         target = folder / name
-        try:
-            with open(target, "wb") as f:
-                f.writelines(r.iter_content(1 << 20))
-        except BaseException:
-            target.unlink(missing_ok=True)
-            raise
+        download(r, target)
     # the date of the metadata endpoint (artifact.updatedAt) differs from the page's "Arquivo atualizado em"
     return [FetchedFile(target, url, "", "via endereço direto do FNDE (não documentado)")]
 
 
 def _wait(d, condition, step):
-    try:
-        return WebDriverWait(d, WAIT_S, poll_frequency=1).until(condition)
-    except TimeoutException as e:
-        raise ExtractionFailed(f"public page: timed out at '{step}'") from e
+    return waitFor(d, condition, step, "public page", WAIT_S)
 
 
 def _planB(source, folder: Path):
@@ -178,29 +200,32 @@ def _reason(e: Exception) -> str:
 
 
 def extract(source, folder: Path, now: datetime):
-    reasons = []
+    key = (os.environ.get("DATA_GOV_API_KEY") or "").strip()
+    api = _apiCheck(source, key) if key else ""
+    reasons, fetched = [], None
     if source.params.get("fndeProduct"):
         try:
-            return _viaDirect(source, folder)
+            fetched = _viaDirect(source, folder)
         except (requests.RequestException, _NoFile) as e:
             reasons.append(f"direct: {_reason(e)}")
-    key = (os.environ.get("DATA_GOV_API_KEY") or "").strip()
-    if key:
+    if not fetched and api == API_DELIVERS:
         try:
-            return _viaApi(source, folder, key)
-        except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, _NoFile) as e:
+            fetched = _viaApi(source, folder, key)
+        except (*API_ERRORS, _NoFile) as e:
             reasons.append(f"API: {_reason(e)}")
-    else:
-        reasons.append("no DATA_GOV_API_KEY")
-    reason = "; ".join(reasons)
-    try:
-        fetched = _planB(source, folder)
-    except ExtractionFailed as e:
-        raise ExtractionFailed(f"{source.id}: {reason}; plan B: {e}") from e
-    if key or len(reasons) > 1:
-        print(f"{source.id}: {reason}; plan B succeeded", file=sys.stderr)
-    for f in fetched:
-        f.note = "via página pública"
+    if not fetched:
+        reasons.append(api if key and api != API_DELIVERS else "" if key else "no DATA_GOV_API_KEY")
+        reason = "; ".join(r for r in reasons if r)
+        try:
+            fetched = _planB(source, folder)
+        except ExtractionFailed as e:
+            raise ExtractionFailed(f"{source.id}: {reason}; plan B: {e}") from e
+        if key or len(reasons) > 1:
+            print(f"{source.id}: {reason}; plan B succeeded", file=sys.stderr)
+        for f in fetched:
+            f.note = "via página pública"
+    for f in fetched if api else []:
+        f.note = f"{f.note}; {api}" if f.note else api
     return fetched
 
 
