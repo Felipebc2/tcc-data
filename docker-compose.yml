@@ -1,0 +1,30 @@
+services:
+  airflow:
+    build: .
+    image: tcc-data-airflow
+    command: airflow standalone
+    restart: "no"
+    user: "${UID:-1000}:0"
+    ports:
+      - "8080:8080"
+    shm_size: 1gb
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/tcc-data/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DEFAULT_TIMEZONE: America/Sao_Paulo
+      TCC_DADOS: /opt/tcc-data/dados
+      TCC_FONTES: /opt/tcc-data/fontes.yaml
+      TCC_VAULT_DATASETS: /vault
+    volumes:
+      - ./dags:/opt/tcc-data/dags
+      - ./dados:/opt/tcc-data/dados
+      - ./registro:/opt/tcc-data/registro
+      - ./fontes.yaml:/opt/tcc-data/fontes.yaml
+      - "${TCC_VAULT_HOST:-/home/felipebc2/Documents/Obsidian Vault/second-brain/second-brain/3. Efforts/TCC/Datasets}:/vault"
+      - airflow-home:/opt/airflow
+
+volumes:
+  airflow-home:

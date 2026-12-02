@@ -11,3 +11,9 @@ jobs:
       - run: pip install -e '.[dev]'
       - run: ruff check .
       - run: pytest
+  dag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t tcc-data-airflow .
+      - run: docker run --rm tcc-data-airflow python -m pytest -p no:cacheprovider tests/test_dag.py

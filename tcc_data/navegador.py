@@ -1,4 +1,5 @@
-"""Chromium headless para paineis sem API (Selenium Manager resolve navegador e driver)."""
+"""Chromium headless para paineis sem API."""
+import os
 import time
 from pathlib import Path
 
@@ -19,7 +20,14 @@ def abrir_chromium(pasta_download: Path, headless: bool = True) -> "webdriver.Ch
         "download.prompt_for_download": False,
         "intl.accept_languages": "en-US",
     })
-    return webdriver.Chrome(options=opcoes)
+    # no container: Chromium e chromedriver do Debian; fora dele, o Selenium Manager resolve
+    if os.environ.get("TCC_CHROME_BIN"):
+        opcoes.binary_location = os.environ["TCC_CHROME_BIN"]
+    if os.environ.get("TCC_CHROME_NO_SANDBOX") == "1":  # so na imagem Docker
+        opcoes.add_argument("--no-sandbox")
+    driver = os.environ.get("TCC_CHROMEDRIVER")
+    servico = webdriver.ChromeService(executable_path=driver) if driver else None
+    return webdriver.Chrome(options=opcoes, service=servico)
 
 
 def esperar_download(pasta: Path, timeout_s: int) -> Path:

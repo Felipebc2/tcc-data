@@ -6,7 +6,7 @@ fontes:
      params: {conjunto: cnep, sufixo: CNEP, dias_sondagem: 15,
               url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"}}
   - {id: ceaf, orgao: cgu, tipo: arquivo_direto, ativo: true, vault: true,
-     params: {conjunto: ceaf, sufixo: Expulsoes, dias_sondagem: 15,
+     params: {conjunto: ceaf, sufixo: CEAF, dias_sondagem: 15,
               url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"}}
   - {id: cepim, orgao: cgu, tipo: arquivo_direto, ativo: true, vault: true,
      params: {conjunto: cepim, sufixo: CEPIM, dias_sondagem: 15,
