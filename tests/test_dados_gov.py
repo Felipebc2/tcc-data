@@ -7,6 +7,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
+import requests
 import responses
 
 from tcc_data.extratores import EXTRATORES, ArquivoObtido, ExtracaoFalhou, dados_gov
@@ -96,3 +97,47 @@ def test_auxiliares():
 
 def test_registrado():
     assert EXTRATORES["dados_gov"] is dados_gov.extrair
+
+
+@responses.activate
+def test_chave_sem_espacos(tmp_path, monkeypatch):
+    monkeypatch.setenv("DADOS_GOV_CHAVE", " chave-teste\n")
+    monkeypatch.setattr(dados_gov, "_plano_b", _plano_b_falha)
+    api()
+    responses.get(ARQUIVO, body=b"x", content_type="application/gzip")
+    dados_gov.extrair(FONTE, tmp_path, AGORA)
+    assert responses.calls[0].request.headers["chave-api-dados-abertos"] == "chave-teste"
+
+
+def _plano_b_falha(fonte, pasta):
+    raise ExtracaoFalhou("fora do ar")
+
+
+@responses.activate
+def test_motivo_da_api_nao_expoe_a_chave(tmp_path, monkeypatch):
+    monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
+    responses.get(dados_gov.API, body=requests.ConnectionError("cabecalho chave-teste recusado"))
+    monkeypatch.setattr(dados_gov, "_plano_b", _plano_b_falha)
+    with pytest.raises(ExtracaoFalhou) as e:
+        dados_gov.extrair(FONTE, tmp_path, AGORA)
+    assert "ConnectionError" in str(e.value) and "chave-teste" not in str(e.value)
+
+
+@responses.activate
+def test_motivo_da_api_traz_o_status(tmp_path, monkeypatch):
+    monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
+    responses.get(dados_gov.API, status=401, body="chave-teste invalida")
+    monkeypatch.setattr(dados_gov, "_plano_b", _plano_b_falha)
+    with pytest.raises(ExtracaoFalhou) as e:
+        dados_gov.extrair(FONTE, tmp_path, AGORA)
+    assert "401" in str(e.value) and "chave-teste" not in str(e.value)
+
+
+@responses.activate
+def test_api_com_formato_mudado_cai_no_plano_b_e_avisa(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("DADOS_GOV_CHAVE", "chave-teste")
+    responses.get(dados_gov.API, json={"registros": []})  # era uma lista
+    monkeypatch.setattr(dados_gov, "_plano_b", lambda f, p: [ArquivoObtido(p / "y", "u")])
+    [o] = dados_gov.extrair(FONTE, tmp_path, AGORA)
+    assert o.observacao == "via página pública"
+    assert "API: AttributeError" in capsys.readouterr().err

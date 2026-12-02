@@ -6,7 +6,7 @@ services:
     restart: "no"
     user: "${UID:-1000}:0"
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     shm_size: 1gb
     env_file:
       - path: .env
@@ -23,7 +23,11 @@ services:
       - ./dados:/opt/tcc-data/dados
       - ./registro:/opt/tcc-data/registro
       - ./fontes.yaml:/opt/tcc-data/fontes.yaml
-      - "${TCC_VAULT_HOST:-/home/felipebc2/Documents/Obsidian Vault/second-brain/second-brain/3. Efforts/TCC/Datasets}:/vault"
+      - type: bind  # a pasta do vault tem de existir: sem ela a subida falha em vez de criar uma vazia
+        source: "${TCC_VAULT_HOST:-/home/felipebc2/Documents/Obsidian Vault/second-brain/second-brain/3. Efforts/TCC/Datasets}"
+        target: /vault
+        bind:
+          create_host_path: false
       - airflow-home:/opt/airflow
 
 volumes:

@@ -7,6 +7,7 @@
 """
 import os
 import re
+import sys
 import unicodedata
 from datetime import datetime
 from pathlib import Path, PurePosixPath
@@ -141,19 +142,29 @@ def _plano_b(fonte, pasta: Path):
     return [ArquivoObtido(baixado, url, ref)]
 
 
+def _motivo(e: Exception) -> str:
+    """So a classe e o status: a mensagem de requests pode trazer o cabecalho com a chave."""
+    if isinstance(e, _SemArquivo):
+        return str(e)
+    status = getattr(getattr(e, "response", None), "status_code", None)
+    return f"{type(e).__name__} {status}" if status else type(e).__name__
+
+
 def extrair(fonte, pasta: Path, agora: datetime):
-    chave = os.environ.get("DADOS_GOV_CHAVE")
+    chave = (os.environ.get("DADOS_GOV_CHAVE") or "").strip()
     if chave:
         try:
             return _via_api(fonte, pasta, chave)
-        except (requests.RequestException, ValueError, _SemArquivo) as e:
-            motivo = f"API: {e}"
+        except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError, _SemArquivo) as e:
+            motivo = f"API: {_motivo(e)}"
     else:
         motivo = "sem DADOS_GOV_CHAVE"
     try:
         obtidos = _plano_b(fonte, pasta)
     except ExtracaoFalhou as e:
         raise ExtracaoFalhou(f"{fonte.id}: {motivo}; plano B: {e}") from e
+    if chave:
+        print(f"{fonte.id}: {motivo}; plano B deu certo", file=sys.stderr)
     for o in obtidos:
         o.observacao = "via página pública"
     return obtidos
