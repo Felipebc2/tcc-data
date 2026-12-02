@@ -11,7 +11,8 @@ O código (módulos, funções, mensagens, comandos) está em inglês, em camelC
 ## Ambiente automático (Airflow em Docker)
 
 ```bash
-make up        # constrói a imagem na primeira vez e sobe o Airflow
+make up        # sobe o Airflow (constrói a imagem só na primeira vez)
+make build     # reconstrói a imagem depois de mudar código, Dockerfile ou dependências
 make status    # diz se o Airflow está ligado ("Airflow: up (healthy)") ou desligado
 make down      # desliga ao terminar
 make           # lista todos os comandos

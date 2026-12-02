@@ -6,19 +6,22 @@ PY     := .venv/bin/python
 HEALTH := http://127.0.0.1:8080/api/v2/monitor/health
 DAGS   := cguExtraction fndeExtraction correicaoExtraction
 
-.PHONY: help up down restart status health logs runs setup test
+.PHONY: help up down restart build status health logs runs setup test
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-10s %s\n", $$1, $$2}'
 
-up: ## Start Airflow (the month's missed run fires by itself)
-	docker compose up -d --build
+up: ## Start Airflow (builds the image only if it does not exist yet)
+	docker compose up -d
 
 down: ## Stop Airflow
 	docker compose down
 
 restart: ## Stop and start again
-	docker compose down && docker compose up -d --build
+	docker compose down && docker compose up -d
+
+build: ## Rebuild the image (after changing the code, Dockerfile or dependencies)
+	docker compose build
 
 status: ## Tell whether Airflow is up or down
 	@if [ -z "$$(docker compose ps -q --status running airflow 2>/dev/null)" ]; then \
