@@ -61,3 +61,17 @@ def testStartsAfterTheDecemberRun(bag, dagId):
         restriction=TimeRestriction(earliest=dag.start_date, latest=None, catchup=True),
     )
     assert first.run_after == pendulum.datetime(2027, 1, 1, 3, 0, tz=tz)
+
+
+def testGroupWithNoActiveSourceHasNoTasks(tmp_path, monkeypatch):
+    """A portal with every base inactive must not get a watcher that fails every month."""
+    from tcc_data import dagBuilder
+
+    src = tmp_path / "sources.yaml"
+    src.write_text(
+        "sources:\n"
+        "  - {id: x, agency: fnde, type: directFile, active: false, vault: false, params: {}}\n"
+    )
+    monkeypatch.setattr(dagBuilder, "SOURCES", src)
+    dag = dagBuilder.buildDag("emptyExtraction", "fnde", "empty")
+    assert dag.task_ids == []

@@ -63,6 +63,7 @@ def buildDag(dagId: str, agency: str, description: str) -> DAG:
     ) as dag:
         bases = [extract.override(task_id=s.id)(s.id)
                  for s in loadSources(SOURCES) if s.active and s.agency == agency]
-        bases >> vault()
-        bases >> anySourceFailed()
+        if bases:  # with no upstream, the watcher would run as a root task and fail every month
+            bases >> vault()
+            bases >> anySourceFailed()
     return dag

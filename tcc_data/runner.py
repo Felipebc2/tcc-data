@@ -21,6 +21,8 @@ def runSource(
     try:
         fetched = EXTRACTORS[source.type](source, tmp, now)
         folder = snapshotDir(root, source.agency, now)
+        # ponytail: read outside the lock; safe while each base belongs to one DAG only,
+        # lock the whole read-check-append if two DAGs ever share a base
         rows = read(registry)
         month = now.strftime("%Y-%m")
         # the registry as read before this run: the several files of one run do not count
