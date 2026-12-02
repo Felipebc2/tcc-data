@@ -27,6 +27,6 @@ fontes:
     params:
       url: https://centralpaineis.cgu.gov.br/visualizar/corregedorias
       aba: Analítico
-      tabela: sanções sem procedimento
+      tabela: Sanções não associadas a procedimentos
       filtro_orgao: Ministério da Educação
       nome_arquivo: sancoes_sem_procedimento_mec.xlsx

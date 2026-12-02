@@ -22,4 +22,4 @@ class ExtracaoFalhou(Exception):
 EXTRATORES: dict[str, Callable[[Fonte, Path, datetime], list[ArquivoObtido]]] = {}
 
 
-from . import arquivo_direto  # noqa: F401
+from . import arquivo_direto, painel_powerbi  # noqa: F401
