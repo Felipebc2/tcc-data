@@ -72,10 +72,13 @@ def _inventario(args) -> int:
     from tcc_data.inventario_cgu import gravar, inventariar
 
     candidatas = yaml.safe_load(Path(args.candidatas).read_text(encoding="utf-8"))
-    linhas = inventariar(candidatas, datetime.now(ZoneInfo("America/Sao_Paulo")))
+    erros = []
+    linhas = inventariar(candidatas, datetime.now(ZoneInfo("America/Sao_Paulo")), erros)
     gravar(linhas, Path(args.saida))
-    print(f"{sum(l['disponivel'] for l in linhas)}/{len(linhas)} disponiveis -> {args.saida}")
-    return 0
+    ok = sum(l["disponivel"] for l in linhas)
+    print(f"{ok} disponiveis / {len(linhas) - ok - len(erros)} ausentes (403) / "
+          f"{len(erros)} erros -> {args.saida}")
+    return 1 if erros else 0
 
 
 def main(argv=None) -> int:

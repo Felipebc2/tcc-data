@@ -2,6 +2,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+import requests
 import responses
 
 from tcc_data.extratores import arquivo_direto
@@ -42,3 +43,33 @@ def test_anual_volta_dois_anos():
     responses.get(u("y", "2024", "Y"), status=206, body=b"x", headers={"Content-Range": "bytes 0-0/5"})
     [l] = inventariar([{"conjunto": "y", "sufixo": "Y", "padrao": "anual"}], AGORA)
     assert l["data_arquivo"] == "2024"
+
+
+C = [{"conjunto": "a", "sufixo": "A", "padrao": "anual"},
+     {"conjunto": "b", "sufixo": "B", "padrao": "anual"}]
+
+
+def _ok_b():
+    responses.get(u("b", "2026", "B"), status=206, body=b"x", headers={"Content-Range": "bytes 0-0/9"})
+
+
+@responses.activate
+@pytest.mark.parametrize("status", [429, 503])
+def test_status_inesperado_e_erro_e_segue(status, capsys):
+    responses.get(u("a", "2026", "A"), status=status)
+    _ok_b()
+    erros = []
+    la, lb = inventariar(C, AGORA, erros)
+    assert erros == ["a"] and la["disponivel"] is False and la["url"] == u("a", "2026", "A")
+    assert f"a: erro {status}" in capsys.readouterr().err
+    assert lb["disponivel"] is True and lb["tamanho_bytes"] == 9
+
+
+@responses.activate
+def test_excecao_de_rede_nao_perde_outras_linhas(capsys):
+    responses.get(u("a", "2026", "A"), body=requests.ConnectionError("x"))
+    _ok_b()
+    erros = []
+    _, lb = inventariar(C, AGORA, erros)
+    assert erros == ["a"] and lb["disponivel"] is True
+    assert "a: erro ConnectionError" in capsys.readouterr().err

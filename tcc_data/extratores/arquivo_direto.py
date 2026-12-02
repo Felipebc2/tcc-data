@@ -25,16 +25,31 @@ def _data_anterior(agora, padrao, i):
     return agora.replace(year=agora.year - i, month=1, day=1)
 
 
-def sondar_com_tamanho(url_modelo, params, agora, ate, padrao="diario"):
-    """Como sondar, mas devolve (data, url, tamanho_bytes|None); `ate` em dias/meses/anos."""
+class ErroSondagem(Exception):
+    def __init__(self, motivo, url):
+        super().__init__(motivo)
+        self.url = url
+
+
+def sondar_com_tamanho(url_modelo, params, agora, ate, padrao="diario", estrito=False):
+    """Como sondar, mas devolve (data, url, tamanho_bytes|None); `ate` em dias/meses/anos.
+
+    estrito: status fora de 200/206/403 e falhas de rede levantam ErroSondagem."""
     for i in range(ate + 1):
         if i:
             time.sleep(PAUSA_S)
         data = _data_anterior(agora, padrao, i).strftime(_FORMATOS[padrao])
         url = url_modelo.format(**{**params, "data": data})
-        r = requests.get(url, headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
-                         timeout=TIMEOUT, stream=True)
+        try:
+            r = requests.get(url, headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
+                             timeout=TIMEOUT, stream=True)
+        except requests.RequestException as e:
+            if estrito:
+                raise ErroSondagem(type(e).__name__, url) from e
+            raise
         r.close()
+        if estrito and r.status_code not in (200, 206, 403):
+            raise ErroSondagem(str(r.status_code), url)
         if r.status_code in (200, 206):
             total = r.headers.get("Content-Range", "").rpartition("/")[2]
             return data, url, int(total) if total.isdigit() else None
