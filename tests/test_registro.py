@@ -40,3 +40,26 @@ def test_ler_inexistente(tmp_path):
 def test_hash_no_mes():
     assert hash_no_mes([EX1], EX1.base, EX1.extraido_em[:7], EX1.sha256) == EX1
     assert hash_no_mes([EX1], EX1.base, "2027-01", EX1.sha256) is None
+
+
+def test_registro_commitado_e_valido():
+    import csv
+    import re
+    from pathlib import Path, PurePosixPath
+
+    reg = Path(__file__).resolve().parents[1] / "registro" / "extracoes.csv"
+    with open(reg, newline="", encoding="utf-8") as f:
+        leitor = csv.reader(f)
+        assert tuple(next(leitor)) == COLUNAS
+        linhas = [dict(zip(COLUNAS, r, strict=True)) for r in leitor]
+    assert linhas
+    for n, r in enumerate(linhas, start=2):
+        assert r["modo"] in {"automatico", "manual"}, n
+        if r["modo"] == "manual":
+            assert r["execucao"] == "registro retroativo", n
+        assert re.fullmatch(r"[0-9a-f]{64}", r["sha256"]), n
+        assert re.fullmatch(r"\d+", r["tamanho_bytes"]), n
+        assert re.fullmatch(r"(\d{4}-\d{2}-\d{2})?", r["data_referencia"]), n
+        a = r["arquivo"]
+        assert a and "\\" not in a and not PurePosixPath(a).is_absolute(), n
+        assert ".." not in PurePosixPath(a).parts, n

@@ -73,3 +73,15 @@ def test_estado_atual_no_empate_mostra_o_csv_nao_o_zip(tmp_path):
                                 _r("ceis", "cgu/2026-12/20261202_CEIS.csv", em)])
     t = md.read_text()
     assert "`cgu/2026-12/20261202_CEIS.csv`" in t and ".zip" not in t
+
+
+@pytest.mark.parametrize("arquivo", ["/etc/passwd", "../fora.csv"])
+def test_recusa_caminho_inseguro_do_registro(tmp_path, arquivo):
+    raiz, vault = tmp_path / "dados", tmp_path / "v" / "vault"
+    raiz.mkdir()
+    vault.mkdir(parents=True)
+    (tmp_path / "fora.csv").write_text("x")  # raiz/../fora.csv existe; vault/../fora.csv nao pode surgir
+    reg = tmp_path / "r.csv"
+    acrescentar(reg, _r("a", arquivo))
+    assert copiar_para_vault(reg, raiz, vault, [_fonte("a", True)]) == [f"recusado (caminho inseguro): {arquivo}"]
+    assert not (tmp_path / "v" / "fora.csv").exists()

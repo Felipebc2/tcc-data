@@ -1,7 +1,7 @@
 """Copia dos arquivos extraidos e do registro para o vault do Obsidian."""
 import re
 import shutil
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from tcc_data.fontes import Fonte
 from tcc_data.registro import Extracao, ler
@@ -17,6 +17,9 @@ def copiar_para_vault(registro: Path, raiz: Path, vault: Path | None, fontes: li
     ids = {f.id for f in fontes if f.vault}
     copiados = []
     for r in ler(registro):
+        if PurePosixPath(r.arquivo).is_absolute() or ".." in PurePosixPath(r.arquivo).parts:
+            copiados.append(f"recusado (caminho inseguro): {r.arquivo}")
+            continue
         destino = vault / r.arquivo
         origem = Path(raiz) / r.arquivo
         if r.base not in ids or destino.exists() or not origem.is_file():
