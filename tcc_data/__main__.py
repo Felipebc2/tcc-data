@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 
 from tcc_data.executar import executar_base
 from tcc_data.fontes import carregar_fontes
+from tcc_data.registro import ler, sha256_arquivo
 
 
 def extrair(args) -> int:
@@ -31,6 +32,26 @@ def extrair(args) -> int:
     return 1 if falhou else 0
 
 
+def verificar(registro: Path, raiz: Path) -> list[str]:
+    problemas = []
+    for r in ler(registro):
+        f = Path(raiz) / r.arquivo
+        if not f.is_file():
+            problemas.append(f"ausente: {r.arquivo}")
+        elif sha256_arquivo(f) != r.sha256:
+            problemas.append(f"hash diferente: {r.arquivo}")
+    return problemas
+
+
+def _verificar(args) -> int:
+    problemas = verificar(Path(args.registro), Path(args.raiz))
+    for p in problemas:
+        print(p)
+    if not problemas:
+        print(f"ok: {len(ler(Path(args.registro)))} arquivos conferidos")
+    return 1 if problemas else 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tcc_data")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -41,6 +62,10 @@ def main(argv=None) -> int:
     e.add_argument("--execucao", default="cli")
     e.add_argument("--registro", default="registro/extracoes.csv")
     e.set_defaults(func=extrair)
+    v = sub.add_parser("verificar")
+    v.add_argument("--raiz", required=True)
+    v.add_argument("--registro", default="registro/extracoes.csv")
+    v.set_defaults(func=_verificar)
     args = p.parse_args(argv)
     return args.func(args)
 
