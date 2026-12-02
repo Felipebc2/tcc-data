@@ -1,0 +1,34 @@
+# Candidatas do repositorio de arquivos da CGU, montadas de memoria a partir do catalogo
+# publico de downloads do Portal da Transparencia (sem acessar o site, protegido por CAPTCHA).
+# Nomes e sufixos sao CANDIDATOS: a sondagem (python -m tcc_data inventario-cgu) confirma.
+# Os quatro primeiros ja estao em uso (verificacao de sanidade).
+- {conjunto: ceis, sufixo: CEIS, padrao: diario}
+- {conjunto: cnep, sufixo: CNEP, padrao: diario}
+- {conjunto: ceaf, sufixo: CEAF, padrao: diario}
+- {conjunto: cepim, sufixo: CEPIM, padrao: diario}
+- {conjunto: acordos-leniencia, sufixo: Acordos, padrao: diario}
+- {conjunto: servidores, sufixo: Servidores, padrao: mensal}
+- {conjunto: bolsa-familia-pagamentos, sufixo: BolsaFamilia_Pagamentos, padrao: mensal}
+- {conjunto: bolsa-familia-saques, sufixo: BolsaFamilia_Saques, padrao: mensal}
+- {conjunto: auxilio-brasil, sufixo: AuxilioBrasil, padrao: mensal}
+- {conjunto: auxilio-emergencial, sufixo: AuxilioEmergencial, padrao: mensal}
+- {conjunto: seguro-defeso, sufixo: SeguroDefeso, padrao: mensal}
+- {conjunto: safra, sufixo: Safra, padrao: mensal}
+- {conjunto: bpc, sufixo: BPC, padrao: mensal}
+- {conjunto: peti, sufixo: PETI, padrao: mensal}
+- {conjunto: garantia-safra, sufixo: GarantiaSafra, padrao: mensal}
+- {conjunto: despesas, sufixo: Despesas, padrao: mensal}
+- {conjunto: pagamentos, sufixo: Despesas_Pagamentos, padrao: mensal}
+- {conjunto: viagens, sufixo: Viagens, padrao: anual}
+- {conjunto: licitacoes, sufixo: Licitacoes, padrao: mensal}
+- {conjunto: contratos, sufixo: Contratos, padrao: mensal}
+- {conjunto: compras-sem-licitacao, sufixo: ComprasSemLicitacao, padrao: mensal}
+- {conjunto: cartoes, sufixo: CPGF, padrao: mensal}
+- {conjunto: convenios, sufixo: Convenios, padrao: diario}
+- {conjunto: transferencias, sufixo: Transferencias, padrao: mensal}
+- {conjunto: emendas-parlamentares, sufixo: EmendasParlamentares, padrao: diario}
+- {conjunto: renuncias-fiscais, sufixo: RenunciasFiscais, padrao: anual}
+- {conjunto: imoveis-funcionais, sufixo: ImoveisFuncionais, padrao: diario}
+- {conjunto: pep, sufixo: PEP, padrao: mensal}
+- {conjunto: ceaf-expulsoes, sufixo: Expulsoes, padrao: diario}
+- {conjunto: renuncias-fiscais-beneficiarios, sufixo: RenunciaBeneficiarios, padrao: anual}

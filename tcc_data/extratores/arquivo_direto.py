@@ -13,19 +13,38 @@ PAUSA_S = 2
 TIMEOUT = 60
 
 
-def sondar(url_modelo, params, agora, dias):
-    """Data mais recente (AAAAMMDD, url) cujo arquivo existe (200/206), ou None."""
-    for i in range(dias + 1):
+_FORMATOS = {"diario": "%Y%m%d", "mensal": "%Y%m", "anual": "%Y"}
+
+
+def _data_anterior(agora, padrao, i):
+    if padrao == "diario":
+        return agora - timedelta(days=i)
+    if padrao == "mensal":
+        m = agora.year * 12 + agora.month - 1 - i
+        return agora.replace(year=m // 12, month=m % 12 + 1, day=1)
+    return agora.replace(year=agora.year - i, month=1, day=1)
+
+
+def sondar_com_tamanho(url_modelo, params, agora, ate, padrao="diario"):
+    """Como sondar, mas devolve (data, url, tamanho_bytes|None); `ate` em dias/meses/anos."""
+    for i in range(ate + 1):
         if i:
             time.sleep(PAUSA_S)
-        data = (agora - timedelta(days=i)).strftime("%Y%m%d")
+        data = _data_anterior(agora, padrao, i).strftime(_FORMATOS[padrao])
         url = url_modelo.format(**{**params, "data": data})
         r = requests.get(url, headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"},
                          timeout=TIMEOUT, stream=True)
         r.close()
         if r.status_code in (200, 206):
-            return data, url
+            total = r.headers.get("Content-Range", "").rpartition("/")[2]
+            return data, url, int(total) if total.isdigit() else None
     return None
+
+
+def sondar(url_modelo, params, agora, dias):
+    """Data mais recente (AAAAMMDD, url) cujo arquivo existe (200/206), ou None."""
+    achado = sondar_com_tamanho(url_modelo, params, agora, dias)
+    return achado[:2] if achado else None
 
 
 def _extrair_zip(caminho, pasta):

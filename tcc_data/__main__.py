@@ -66,6 +66,18 @@ def _vault(args) -> int:
     return 0
 
 
+def _inventario(args) -> int:
+    import yaml
+
+    from tcc_data.inventario_cgu import gravar, inventariar
+
+    candidatas = yaml.safe_load(Path(args.candidatas).read_text(encoding="utf-8"))
+    linhas = inventariar(candidatas, datetime.now(ZoneInfo("America/Sao_Paulo")))
+    gravar(linhas, Path(args.saida))
+    print(f"{sum(l['disponivel'] for l in linhas)}/{len(linhas)} disponiveis -> {args.saida}")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tcc_data")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -83,6 +95,10 @@ def main(argv=None) -> int:
     w = sub.add_parser("vault")
     w.add_argument("--registro", default="registro/extracoes.csv")
     w.set_defaults(func=_vault)
+    i = sub.add_parser("inventario-cgu")
+    i.add_argument("--saida", required=True)
+    i.add_argument("--candidatas", default="inventario/candidatas_cgu.yaml")
+    i.set_defaults(func=_inventario)
     args = p.parse_args(argv)
     return args.func(args)
 

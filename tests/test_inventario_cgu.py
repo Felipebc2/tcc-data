@@ -1,0 +1,44 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import pytest
+import responses
+
+from tcc_data.extratores import arquivo_direto
+from tcc_data.inventario_cgu import URL, inventariar
+
+AGORA = datetime(2026, 12, 2, 12, 0, tzinfo=ZoneInfo("America/Sao_Paulo"))
+
+
+@pytest.fixture(autouse=True)
+def sem_pausa(monkeypatch):
+    monkeypatch.setattr(arquivo_direto, "PAUSA_S", 0)
+
+
+def u(c, d, s):
+    return URL.format(conjunto=c, data=d, sufixo=s)
+
+
+@responses.activate
+def test_tamanho_pelo_content_range():
+    responses.get(u("ceis", "20261202", "CEIS"), status=206, body=b"x",
+                  headers={"Content-Range": "bytes 0-0/208552"})
+    [l] = inventariar([{"conjunto": "ceis", "sufixo": "CEIS", "padrao": "diario"}], AGORA)
+    assert (l["disponivel"], l["data_arquivo"], l["tamanho_bytes"]) == (True, "20261202", 208552)
+
+
+@responses.activate
+def test_indisponivel_registrado():
+    for d in ["202612", "202611", "202610", "202609"]:
+        responses.get(u("x", d, "X"), status=403)
+    [l] = inventariar([{"conjunto": "x", "sufixo": "X", "padrao": "mensal"}], AGORA)
+    assert l["disponivel"] is False and l["url"] == "" and l["tamanho_bytes"] == ""
+
+
+@responses.activate
+def test_anual_volta_dois_anos():
+    for d in ["2026", "2025"]:
+        responses.get(u("y", d, "Y"), status=403)
+    responses.get(u("y", "2024", "Y"), status=206, body=b"x", headers={"Content-Range": "bytes 0-0/5"})
+    [l] = inventariar([{"conjunto": "y", "sufixo": "Y", "padrao": "anual"}], AGORA)
+    assert l["data_arquivo"] == "2024"
