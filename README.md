@@ -13,6 +13,7 @@ O código (módulos, funções, mensagens, comandos) está em inglês, em camelC
 ```bash
 make up        # sobe o Airflow (constrói a imagem só na primeira vez)
 make build     # reconstrói a imagem depois de mudar código, Dockerfile ou dependências
+make watch     # abre o navegador e mostra o Selenium extraindo o painel (em .tmp, sem tocar no registro)
 make status    # diz se o Airflow está ligado ("Airflow: up (healthy)") ou desligado
 make down      # desliga ao terminar
 make           # lista todos os comandos
