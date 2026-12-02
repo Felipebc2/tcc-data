@@ -1,34 +1,44 @@
-# Candidatas do repositorio de arquivos da CGU, montadas de memoria a partir do catalogo
-# publico de downloads do Portal da Transparencia (sem acessar o site, protegido por CAPTCHA).
-# Nomes e sufixos sao CANDIDATOS: a sondagem (python -m tcc_data inventario-cgu) confirma.
-# Os quatro primeiros ja estao em uso (verificacao de sanidade).
+# Candidatas do repositorio de arquivos da CGU, uma por conjunto do catalogo oficial
+# (inventario/catalogo_portal_2026-12-02.csv). Os slugs e a frequencia sao oficiais; os sufixos
+# do nome do arquivo NAO constam na pagina: ceis/cnep/ceaf/cepim estao confirmados, os demais
+# sao tentativas (lista `sufixos`). Sob demanda: padrao diario por ora; tentar mensal e anual.
+# nao verificado em 02/12/2026: o bucket passou a responder 405 + CAPTCHA do WAF (ver relatorio).
+- {conjunto: auxilio-brasil, sufixos: [AUXILIOBRASIL, AuxilioBrasil, Auxilio-brasil, Auxilio_Brasil], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: auxilio-emergencial, sufixos: [AUXILIOEMERGENCIAL, AuxilioEmergencial, Auxilio-emergencial, Auxilio_Emergencial], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: auxilio-reconstrucao, sufixos: [AUXILIORECONSTRUCAO, AuxilioReconstrucao, Auxilio-reconstrucao, Auxilio_Reconstrucao], padrao: diario}  # sufixo nao verificado (Sob demanda)
+- {conjunto: bolsa-familia-pagamentos, sufixos: [BolsaFamilia_Pagamentos, BOLSAFAMILIAPAGAMENTOS, BolsaFamiliaPagamentos, Bolsa-familia-pagamentos, Bolsa_Familia_Pagamentos], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: bolsa-familia-saques, sufixos: [BolsaFamilia_Saques, BOLSAFAMILIASAQUES, BolsaFamiliaSaques, Bolsa-familia-saques, Bolsa_Familia_Saques], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: novo-bolsa-familia, sufixos: [NovoBolsaFamilia, NOVOBOLSAFAMILIA, Novo-bolsa-familia, Novo_Bolsa_Familia], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: garantia-safra, sufixos: [GARANTIASAFRA, GarantiaSafra, Garantia-safra, Garantia_Safra], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: gas-do-povo, sufixos: [GASDOPOVO, GasDoPovo, Gas-do-povo, Gas_Do_Povo, GasPovo], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: seguro-defeso, sufixos: [SEGURODEFESO, SeguroDefeso, Seguro-defeso, Seguro_Defeso, SeguroDefesoPescadorArtesanal], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: peti, sufixos: [PETI, Peti, ErradicacaoTrabalhoInfantilPeti], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: pe-de-meia, sufixos: [PEDEMEIA, PeDeMeia, Pe-de-meia, Pe_De_Meia, Meia], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: bpc, sufixos: [BPC, Bpc, BeneficioPrestacaoContinuadaBpc], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: cpgf, sufixos: [CPGF, Cpgf, CartaoPagamentoGovernoFederalCpgf], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: cpcc, sufixos: [CPCC, Cpcc, CartaoPagamentoComprasCentralizadas], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: cpdc, sufixos: [CPDC, Cpdc, CartaoPagamentoDefesaCivilCpdc], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: favorecidos-pj, sufixos: [FAVORECIDOSPJ, FavorecidosPj, Favorecidos-pj, Favorecidos_Pj], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: convenios, sufixos: [CONVENIOS, Convenios], padrao: diario}  # sufixo nao verificado (Semanal)
+- {conjunto: despesas, sufixos: [Despesas, DESPESAS, DocumentosEmpenhoLiquidacaoPagamento], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: despesas-execucao, sufixos: [Despesas_Execucao, Despesas, DESPESASEXECUCAO, DespesasExecucao, Despesas-execucao, ExecucaoDespesa], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: transferencias, sufixos: [Transferencias, TRANSFERENCIAS, RecursosTransferidos], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: despesas-favorecidos, sufixos: [DESPESASFAVORECIDOS, DespesasFavorecidos, Despesas-favorecidos, Despesas_Favorecidos, RecebimentoRecursosPorFavorecido], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: emendas-parlamentares, sufixos: [EMENDASPARLAMENTARES, EmendasParlamentares, Emendas-parlamentares, Emendas_Parlamentares], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: emendas-parlamentares-documentos, sufixos: [EMENDASPARLAMENTARESDOCUMENTOS, EmendasParlamentaresDocumentos, Emendas-parlamentares-documentos, Emendas_Parlamentares_Documentos, EmendasParlamentaresPorDocumentosDespesa], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: apoiamento-emendas-parlamentares-documentos, sufixos: [APOIAMENTOEMENDASPARLAMENTARESDOCUMENTOS, ApoiamentoEmendasParlamentaresDocumentos, Apoiamento-emendas-parlamentares-documentos, Apoiamento_Emendas_Parlamentares_Documentos, ApoiamentoEmendasParlamentares], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: imoveis-funcionais, sufixos: [IMOVEISFUNCIONAIS, ImoveisFuncionais, Imoveis-funcionais, Imoveis_Funcionais], padrao: diario}  # sufixo nao verificado (Sob demanda)
+- {conjunto: licitacoes, sufixos: [Licitacoes, LICITACOES], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: compras, sufixos: [Compras, Contratos, COMPRAS], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: notas-fiscais, sufixos: [NotasFiscais, NFe, NOTASFISCAIS, Notas-fiscais, Notas_Fiscais], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: orcamento-despesa, sufixos: [OrcamentoDespesa, Orcamento_Despesa, ORCAMENTODESPESA, Orcamento-despesa], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: receitas, sufixos: [Receitas, RECEITAS, ExecucaoReceita], padrao: diario}  # sufixo nao verificado (Diário)
+- {conjunto: renuncias, sufixos: [RENUNCIAS, Renuncias, RenunciasFiscais], padrao: diario}  # sufixo nao verificado (Sob demanda)
 - {conjunto: ceis, sufixo: CEIS, padrao: diario}
-- {conjunto: cnep, sufixo: CNEP, padrao: diario}
-- {conjunto: ceaf, sufixo: CEAF, padrao: diario}
 - {conjunto: cepim, sufixo: CEPIM, padrao: diario}
-- {conjunto: acordos-leniencia, sufixo: Acordos, padrao: diario}
-- {conjunto: servidores, sufixo: Servidores, padrao: mensal}
-- {conjunto: bolsa-familia-pagamentos, sufixo: BolsaFamilia_Pagamentos, padrao: mensal}
-- {conjunto: bolsa-familia-saques, sufixo: BolsaFamilia_Saques, padrao: mensal}
-- {conjunto: auxilio-brasil, sufixo: AuxilioBrasil, padrao: mensal}
-- {conjunto: auxilio-emergencial, sufixo: AuxilioEmergencial, padrao: mensal}
-- {conjunto: seguro-defeso, sufixo: SeguroDefeso, padrao: mensal}
-- {conjunto: safra, sufixo: Safra, padrao: mensal}
-- {conjunto: bpc, sufixo: BPC, padrao: mensal}
-- {conjunto: peti, sufixo: PETI, padrao: mensal}
-- {conjunto: garantia-safra, sufixo: GarantiaSafra, padrao: mensal}
-- {conjunto: despesas, sufixo: Despesas, padrao: mensal}
-- {conjunto: pagamentos, sufixo: Despesas_Pagamentos, padrao: mensal}
-- {conjunto: viagens, sufixo: Viagens, padrao: anual}
-- {conjunto: licitacoes, sufixo: Licitacoes, padrao: mensal}
-- {conjunto: contratos, sufixo: Contratos, padrao: mensal}
-- {conjunto: compras-sem-licitacao, sufixo: ComprasSemLicitacao, padrao: mensal}
-- {conjunto: cartoes, sufixo: CPGF, padrao: mensal}
-- {conjunto: convenios, sufixo: Convenios, padrao: diario}
-- {conjunto: transferencias, sufixo: Transferencias, padrao: mensal}
-- {conjunto: emendas-parlamentares, sufixo: EmendasParlamentares, padrao: diario}
-- {conjunto: renuncias-fiscais, sufixo: RenunciasFiscais, padrao: anual}
-- {conjunto: imoveis-funcionais, sufixo: ImoveisFuncionais, padrao: diario}
-- {conjunto: pep, sufixo: PEP, padrao: mensal}
-- {conjunto: ceaf-expulsoes, sufixo: Expulsoes, padrao: diario}
-- {conjunto: renuncias-fiscais-beneficiarios, sufixo: RenunciaBeneficiarios, padrao: anual}
+- {conjunto: cnep, sufixo: CNEP, padrao: diario}
+- {conjunto: acordos-leniencia, sufixos: [Acordos, ACORDOSLENIENCIA, AcordosLeniencia, Acordos-leniencia, Acordos_Leniencia], padrao: diario}  # sufixo nao verificado (A cada quatro horas)
+- {conjunto: servidores, sufixos: [Servidores_SIAPE, Servidores_Cadastro, SERVIDORES, Servidores, ServidoresAtivosInativosPensionistas], padrao: mensal}  # sufixo nao verificado (Mensal)
+- {conjunto: ceaf, sufixo: CEAF, padrao: diario}
+- {conjunto: pep, sufixos: [PEP, Pep, PessoasExpostasPoliticamente], padrao: diario}  # sufixo nao verificado (Sob demanda)
+- {conjunto: viagens, sufixos: [Viagens, VIAGENS, ViagensServico], padrao: diario}  # sufixo nao verificado (Sob demanda)

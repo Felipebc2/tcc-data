@@ -1,0 +1,40 @@
+conjunto,titulo,atualizacao
+auxilio-brasil,Auxílio Brasil,Mensal
+auxilio-emergencial,Auxílio emergencial,Mensal
+auxilio-reconstrucao,Auxílio Reconstrução,Sob demanda
+bolsa-familia-pagamentos,Bolsa Família - Pagamentos,Mensal
+bolsa-familia-saques,Bolsa Família - Saques,Mensal
+novo-bolsa-familia,Novo Bolsa Família,Mensal
+garantia-safra,Garantia-Safra,Mensal
+gas-do-povo,Gás do Povo,Mensal
+seguro-defeso,Seguro defeso (Pescador Artesanal),Mensal
+peti,Erradicação do Trabalho Infantil (PETI),Mensal
+pe-de-meia,Pé-de-Meia,Mensal
+bpc,Benefício de Prestação Continuada (BPC),Mensal
+cpgf,Cartão de Pagamento do Governo Federal (CPGF),Mensal
+cpcc,Cartão de Pagamento - Compras Centralizadas,Mensal
+cpdc,Cartão de Pagamento da Defesa Civil (CPDC),Mensal
+favorecidos-pj,Favorecidos - PJ,Mensal
+convenios,Convênios,Semanal
+despesas,"Documentos de empenho, liquidação e pagamento",Diário
+despesas-execucao,Execução da despesa,Diário
+transferencias,Recursos transferidos,Diário
+despesas-favorecidos,Recebimento de recursos por favorecido,Diário
+emendas-parlamentares,Emendas parlamentares,Diário
+emendas-parlamentares-documentos,Emendas parlamentares por Documentos de Despesa,Diário
+apoiamento-emendas-parlamentares-documentos,Apoiamento emendas parlamentares,Mensal
+imoveis-funcionais,Imóveis Funcionais,Sob demanda
+licitacoes,Licitações,Mensal
+compras,Contratos,Mensal
+notas-fiscais,Notas Fiscais,Mensal
+orcamento-despesa,Orçamento da despesa,Diário
+receitas,Execução da receita,Diário
+renuncias,Renúncias Fiscais,Sob demanda
+ceis,Empresas Inidôneas e Suspensas,A cada quatro horas
+cepim,Entidades sem Fins Lucrativos Impedidas,Diário
+cnep,Empresas Punidas,A cada quatro horas
+acordos-leniencia,Acordos de Leniência,A cada quatro horas
+servidores,Servidores (Ativos e Inativos) e Pensionistas,Mensal
+ceaf,Cadastro de Expulsões da Administração Federal (CEAF),Semanal
+pep,Pessoas expostas politicamente,Sob demanda
+viagens,Viagens a serviço,Sob demanda

@@ -7,7 +7,7 @@ from tcc_data.extratores import arquivo_direto
 from tcc_data.extratores.arquivo_direto import ErroSondagem
 
 URL = "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"
-JANELA = {"diario": 15, "mensal": 3, "anual": 2}
+JANELA = {"diario": 15, "mensal": 4, "anual": 2}
 COLUNAS = ["conjunto", "padrao", "disponivel", "data_arquivo", "tamanho_bytes", "url"]
 
 
@@ -16,9 +16,13 @@ def inventariar(candidatas, agora, erros=None):
     linhas = []
     for c in candidatas:
         padrao = c["padrao"]
+        achado, erro_url = None, ""
         try:
-            achado = arquivo_direto.sondar_com_tamanho(URL, c, agora, JANELA[padrao], padrao, True)
-            erro_url = ""
+            for sufixo in c.get("sufixos") or [c["sufixo"]]:
+                achado = arquivo_direto.sondar_com_tamanho(
+                    URL, {**c, "sufixo": sufixo}, agora, JANELA[padrao], padrao, True)
+                if achado:
+                    break
         except ErroSondagem as e:
             achado, erro_url = None, e.url
             print(f"{c['conjunto']}: erro {e}", file=sys.stderr)

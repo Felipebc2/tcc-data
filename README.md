@@ -50,3 +50,7 @@ uv venv -p 3.12 .venv && uv pip install -e '.[dev]'
 .venv/bin/python -m tcc_data extrair --base ceis    # ou --todas
 .venv/bin/python -m tcc_data vault                   # copia para o vault (TCC_VAULT_DATASETS)
 ```
+
+## Inventário da CGU
+
+`inventario/catalogo_portal_2026-12-02.csv` foi extraído da página de lista "download-de-dados" do Portal da Transparência, salva pelo autor em 02/12/2026 (slug, título e frequência oficial de atualização). `python -m tcc_data inventario-cgu --saida PATH` sonda o repositório de arquivos com as candidatas de `inventario/candidatas_cgu.yaml` (aceita `sufixo` ou lista `sufixos`).

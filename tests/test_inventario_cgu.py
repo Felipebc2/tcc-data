@@ -30,7 +30,7 @@ def test_tamanho_pelo_content_range():
 
 @responses.activate
 def test_indisponivel_registrado():
-    for d in ["202612", "202611", "202610", "202609"]:
+    for d in ["202612", "202611", "202610", "202609", "202608"]:
         responses.get(u("x", d, "X"), status=403)
     [l] = inventariar([{"conjunto": "x", "sufixo": "X", "padrao": "mensal"}], AGORA)
     assert l["disponivel"] is False and l["url"] == "" and l["tamanho_bytes"] == ""
@@ -73,3 +73,13 @@ def test_excecao_de_rede_nao_perde_outras_linhas(capsys):
     _, lb = inventariar(C, AGORA, erros)
     assert erros == ["a"] and lb["disponivel"] is True
     assert "a: erro ConnectionError" in capsys.readouterr().err
+
+
+@responses.activate
+def test_lista_de_sufixos_usa_o_que_responde():
+    responses.get(u("z", "2026", "Z1"), status=403)
+    responses.get(u("z", "2025", "Z1"), status=403)
+    responses.get(u("z", "2024", "Z1"), status=403)
+    responses.get(u("z", "2026", "Z2"), status=206, body=b"x", headers={"Content-Range": "bytes 0-0/7"})
+    [l] = inventariar([{"conjunto": "z", "sufixos": ["Z1", "Z2"], "padrao": "anual"}], AGORA)
+    assert l["disponivel"] and l["url"] == u("z", "2026", "Z2") and l["tamanho_bytes"] == 7
