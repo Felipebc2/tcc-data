@@ -87,7 +87,7 @@ fonte: o ZIP do CEAF se chama `<data>_CEAF.zip`, mas o CSV dentro dele é `<data
 1. endereço direto do artefato no FNDE (`fndeProduct: 82`), a mesma requisição que o botão
    "Exportar artefato" da página pública faz; não é documentado, e a observação do registro diz
    isso;
-2. API do dados.gov.br com a chave `DADOS_GOV_API_KEY` (na prática, a API devolve como link uma
+2. API do dados.gov.br com a chave `DATA_GOV_API_KEY` (na prática, a API devolve como link uma
    página do FNDE, não o arquivo);
 3. página pública aberta pelo Selenium, sem login.
 
@@ -151,7 +151,7 @@ Variáveis de ambiente (no `.env`, fora do git):
 
 | Variável | Uso | Padrão |
 |---|---|---|
-| `DADOS_GOV_API_KEY` | chave da API do dados.gov.br | sem chave: rotas 1 e 3 do PNAE |
+| `DATA_GOV_API_KEY` | chave da API do dados.gov.br | sem chave: rotas 1 e 3 do PNAE |
 | `TCC_DATA_DIR` | raiz dos dados brutos | `dados/` |
 | `TCC_VAULT_DIR` | pasta `Datasets` do vault para a cópia | `/vault` no contêiner |
 | `TCC_VAULT_HOST_DIR` | pasta `Datasets` no computador, montada em `/vault` | pasta do vault do TCC |

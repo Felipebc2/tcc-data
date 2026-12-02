@@ -50,7 +50,7 @@ def testRealFixtureHasOnlyOneRepassesResource():
 
 @responses.activate
 def testRealApiLinkIsPageFallsToPlanB(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     api()
     responses.get(LINK, body="<html>", content_type="text/html; charset=utf-8")
     monkeypatch.setattr(dadosGov, "_planB", planBOk)
@@ -64,7 +64,7 @@ def testRealApiLinkIsPageFallsToPlanB(tmp_path, monkeypatch, capsys):
 
 @responses.activate
 def testResourceWithSyntheticDirectLink(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     api(syntheticDataset())
     responses.get(SYNTHETIC_FILE, body=gzip.compress(b"a;b\n"), content_type="application/gzip")
     [f] = dadosGov.extract(SOURCE, tmp_path, NOW)
@@ -75,7 +75,7 @@ def testResourceWithSyntheticDirectLink(tmp_path, monkeypatch):
 
 @responses.activate
 def testKeyGoesInTheHeader(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     api()
     responses.get(LINK, body="<html>", content_type="text/html")
     monkeypatch.setattr(dadosGov, "_planB", planBOk)
@@ -89,7 +89,7 @@ def testKeyGoesInTheHeader(tmp_path, monkeypatch):
 
 
 def testWithoutKeyUsesPlanB(tmp_path, monkeypatch):
-    monkeypatch.delenv("DADOS_GOV_API_KEY", raising=False)
+    monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
     calls = []
 
     def planB(source, folder):
@@ -102,12 +102,12 @@ def testWithoutKeyUsesPlanB(tmp_path, monkeypatch):
 
 
 def testEverythingFails(tmp_path, monkeypatch):
-    monkeypatch.delenv("DADOS_GOV_API_KEY", raising=False)
+    monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
 
     def planB(source, folder):
         raise ExtractionFailed("page asked for login")
     monkeypatch.setattr(dadosGov, "_planB", planB)
-    with pytest.raises(ExtractionFailed, match="no DADOS_GOV_API_KEY.*login"):
+    with pytest.raises(ExtractionFailed, match="no DATA_GOV_API_KEY.*login"):
         dadosGov.extract(SOURCE, tmp_path, NOW)
 
 
@@ -126,7 +126,7 @@ def testRegistered():
 
 @responses.activate
 def testKeyWithoutSpaces(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", " chave-teste\n")
+    monkeypatch.setenv("DATA_GOV_API_KEY", " chave-teste\n")
     monkeypatch.setattr(dadosGov, "_planB", planBOk)
     api()
     responses.get(LINK, body="<html>", content_type="text/html")
@@ -140,7 +140,7 @@ def _planBFails(source, folder):
 
 @responses.activate
 def testApiReasonDoesNotExposeTheKey(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     responses.get(dadosGov.API, body=requests.ConnectionError("header chave-teste refused"))
     monkeypatch.setattr(dadosGov, "_planB", _planBFails)
     with pytest.raises(ExtractionFailed) as e:
@@ -150,7 +150,7 @@ def testApiReasonDoesNotExposeTheKey(tmp_path, monkeypatch):
 
 @responses.activate
 def testApiReasonCarriesTheStatus(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     responses.get(dadosGov.API, status=401, body="chave-teste invalid")
     monkeypatch.setattr(dadosGov, "_planB", _planBFails)
     with pytest.raises(ExtractionFailed) as e:
@@ -160,7 +160,7 @@ def testApiReasonCarriesTheStatus(tmp_path, monkeypatch):
 
 @responses.activate
 def testApiWithChangedFormatFallsToPlanBAndWarns(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     responses.get(dadosGov.API, json={"registros": []})  # it was a list
     monkeypatch.setattr(dadosGov, "_planB", lambda f, p: [FetchedFile(p / "y", "u")])
     [f] = dadosGov.extract(SOURCE, tmp_path, NOW)
@@ -181,7 +181,7 @@ def _artifact(name=REAL_NAME, **kw):
 
 @responses.activate
 def testDirectDownloadsWithTheHeaderName(tmp_path, monkeypatch):
-    monkeypatch.delenv("DADOS_GOV_API_KEY", raising=False)
+    monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
     monkeypatch.setattr(dadosGov, "_planB", _planBFails)
     _artifact()
     [f] = dadosGov.extract(DIRECT_SOURCE, tmp_path, NOW)
@@ -193,7 +193,7 @@ def testDirectDownloadsWithTheHeaderName(tmp_path, monkeypatch):
 
 @responses.activate
 def testDirectHtmlFallsToPlanB(tmp_path, monkeypatch):
-    monkeypatch.delenv("DADOS_GOV_API_KEY", raising=False)
+    monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
     monkeypatch.setattr(dadosGov, "_planB", planBOk)
     responses.get(ARTIFACT, body="<html>", content_type="text/html")
     [f] = dadosGov.extract(DIRECT_SOURCE, tmp_path, NOW)
@@ -202,7 +202,7 @@ def testDirectHtmlFallsToPlanB(tmp_path, monkeypatch):
 
 @responses.activate
 def testDirectFailureFallsToApi(tmp_path, monkeypatch):
-    monkeypatch.setenv("DADOS_GOV_API_KEY", "chave-teste")
+    monkeypatch.setenv("DATA_GOV_API_KEY", "chave-teste")
     responses.get(ARTIFACT, status=403)
     api(syntheticDataset())
     responses.get(SYNTHETIC_FILE, body=b"x", content_type="application/gzip")
@@ -219,7 +219,7 @@ def testDirectNameWithPathBecomesBaseName(tmp_path):
 
 @responses.activate
 def testDirectDifferentNameGoesToNextRoute(tmp_path, monkeypatch):
-    monkeypatch.delenv("DADOS_GOV_API_KEY", raising=False)
+    monkeypatch.delenv("DATA_GOV_API_KEY", raising=False)
     monkeypatch.setattr(dadosGov, "_planB", planBOk)
     _artifact("outro.txt.gz")
     [f] = dadosGov.extract(DIRECT_SOURCE, tmp_path, NOW)

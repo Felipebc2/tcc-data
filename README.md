@@ -46,7 +46,7 @@ de tarefas qual foi.
 - `make health` mostra o JSON de saúde do Airflow; `make logs` acompanha os logs.
 - O vault é montado em `/vault`; por padrão, a pasta Datasets do vault do TCC. Para outra pasta, defina
   `TCC_VAULT_HOST_DIR` no `.env` (caminho no host); a pasta tem de existir, senão a subida falha.
-- A chave da API do dados.gov.br, quando houver, vai no `.env` como `DADOS_GOV_API_KEY=...`. O
+- A chave da API do dados.gov.br, quando houver, vai no `.env` como `DATA_GOV_API_KEY=...`. O
   PNAE é baixado primeiro pelo endereço direto do FNDE (`fndeProduct` em `sources.yaml`); se falhar,
   pela API (com chave) e, por fim, pela página pública (plano B).
 
