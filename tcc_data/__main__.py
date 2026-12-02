@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from tcc_data.registry import read, sha256File
+from tcc_data.registry import read, registryLock, sha256File
 from tcc_data.runner import runSource
 from tcc_data.sources import loadSources
 from tcc_data.vault import copyToVault, updateCurrentState
@@ -60,11 +60,12 @@ def _vault(args) -> int:
     root = Path(os.environ.get("TCC_DADOS", "dados"))
     v = os.environ.get("TCC_VAULT_DATASETS")
     vault = Path(v) if v else None
-    output = copyToVault(Path(args.registry), root, vault, sources)
-    for line in output:
-        print(line)
-    if vault and vault.is_dir() and (vault / "Datasets.md").is_file():
-        updateCurrentState(vault / "Datasets.md", read(Path(args.registry)))
+    with registryLock(Path(args.registry)):
+        output = copyToVault(Path(args.registry), root, vault, sources)
+        for line in output:
+            print(line)
+        if vault and vault.is_dir() and (vault / "Datasets.md").is_file():
+            updateCurrentState(vault / "Datasets.md", read(Path(args.registry)))
     return 0
 
 

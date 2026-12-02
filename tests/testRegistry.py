@@ -69,3 +69,25 @@ def testCommittedRegistryIsValid():
         assert a and "\\" not in a and not PurePosixPath(a).is_absolute(), n
         assert ".." not in PurePosixPath(a).parts, n
     assert read(reg)[0].file == rows[0]["arquivo"]  # English fields map the Portuguese columns
+
+
+def testConcurrentAppendersWriteTwoCompleteRows(tmp_path):
+    """The three DAGs may append at the same time: the lock serializes them (header written once)."""
+    import threading
+    import time
+
+    from tcc_data.registry import registryLock
+
+    reg = tmp_path / "extracoes.csv"
+    rows = [_ex(f"{c * 5000}.csv", c * 64) for c in "ab"]  # long rows: a torn write would show
+    with registryLock(reg):  # another process holding the lock (e.g. the vault step)
+        threads = [threading.Thread(target=append, args=(reg, r)) for r in rows]
+        for t in threads:
+            t.start()
+        time.sleep(0.2)
+        assert not reg.exists()  # both appenders wait for the lock
+    for t in threads:
+        t.join(timeout=5)
+    assert reg.read_text().count(",".join(COLUMNS)) == 1
+    assert sorted(read(reg), key=lambda r: r.file) == rows
+    assert (tmp_path / ".lock").exists()

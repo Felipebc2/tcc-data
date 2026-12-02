@@ -1,6 +1,8 @@
 """Append-only registry of the extractions (CSV) with SHA-256."""
 import csv
+import fcntl
 import hashlib
+from contextlib import contextmanager
 from dataclasses import astuple, dataclass, fields
 from pathlib import Path
 
@@ -48,14 +50,25 @@ def read(path: Path) -> list[Extraction]:
         ]
 
 
+@contextmanager
+def registryLock(registry: Path):
+    """Exclusive lock (registro/.lock) shared by the three DAGs and the CLI.
+
+    Serializes registry appends and the whole vault step; not reentrant: do not nest it."""
+    with open(Path(registry).parent / ".lock", "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield  # closing the file releases the lock
+
+
 def append(path: Path, extraction: Extraction) -> None:
     path = Path(path)
-    new = not path.exists()
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f, lineterminator="\n")
-        if new:
-            w.writerow(COLUMNS)
-        w.writerow(astuple(extraction))
+    with registryLock(path):
+        new = not path.exists()
+        with open(path, "a", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n")
+            if new:
+                w.writerow(COLUMNS)
+            w.writerow(astuple(extraction))
 
 
 def hashInMonth(rows: list[Extraction], base: str, month: str, sha256: str) -> Extraction | None:

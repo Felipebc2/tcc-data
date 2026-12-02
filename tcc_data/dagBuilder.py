@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 import pendulum
 from airflow.sdk import DAG, get_current_context, task
 
-from tcc_data.registry import read
+from tcc_data.registry import read, registryLock
 from tcc_data.runner import runSource
 from tcc_data.sources import loadSources
 from tcc_data.vault import copyToVault, updateCurrentState
@@ -37,9 +37,10 @@ def extract(sourceId: str) -> None:
 @task(trigger_rule="all_done")  # copies what worked even if some base failed
 def vault() -> None:
     target = Path(os.environ["TCC_VAULT_DATASETS"])
-    for line in copyToVault(REGISTRY, ROOT, target, loadSources(SOURCES)):
-        print(line)
-    updateCurrentState(target / "Datasets.md", read(REGISTRY))
+    with registryLock(REGISTRY):  # the three DAGs share the registry and Datasets.md
+        for line in copyToVault(REGISTRY, ROOT, target, loadSources(SOURCES)):
+            print(line)
+        updateCurrentState(target / "Datasets.md", read(REGISTRY))
 
 
 @task(trigger_rule="one_failed", retries=0)  # turns the run red if some base failed
