@@ -13,4 +13,10 @@ def caminho_livre(pasta: Path, nome: str, agora: datetime) -> Path:
         return destino
     sufixos = "".join(destino.suffixes)
     stem = destino.name[: len(destino.name) - len(sufixos)]
-    return destino.with_name(f"{stem}_{agora.strftime('%Y%m%dT%H%M%S')}{sufixos}")
+    base = f"{stem}_{agora.strftime('%Y%m%dT%H%M%S')}"
+    candidato = destino.with_name(f"{base}{sufixos}")
+    n = 2
+    while candidato.exists():
+        candidato = destino.with_name(f"{base}_{n}{sufixos}")
+        n += 1
+    return candidato

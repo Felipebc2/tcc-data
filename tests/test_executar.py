@@ -81,3 +81,13 @@ def test_falha_no_meio_nao_deixa_rastro(tmp_path, monkeypatch):
     assert not (tmp_path / "cgu/2026-12").exists()
     assert not (tmp_path / "reg.csv").exists()
     assert not (tmp_path / ".tmp/x").exists()
+
+
+def test_terceira_extracao_mesmo_instante_nao_sobrescreve(tmp_path, monkeypatch):
+    for c in "abc":
+        usar(monkeypatch, c)
+        rodar(tmp_path)
+    pasta = tmp_path / "cgu/2026-12"
+    assert (pasta / "x.csv").read_text() == "a"
+    assert (pasta / "x_20261201T040000.csv").read_text() == "b"
+    assert (pasta / "x_20261201T040000_2.csv").read_text() == "c"
