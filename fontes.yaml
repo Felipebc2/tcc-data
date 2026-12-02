@@ -1,0 +1,32 @@
+fontes:
+  - {id: ceis, orgao: cgu, tipo: arquivo_direto, ativo: true, vault: true,
+     params: {conjunto: ceis, sufixo: CEIS, dias_sondagem: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"}}
+  - {id: cnep, orgao: cgu, tipo: arquivo_direto, ativo: true, vault: true,
+     params: {conjunto: cnep, sufixo: CNEP, dias_sondagem: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"}}
+  - {id: ceaf, orgao: cgu, tipo: arquivo_direto, ativo: true, vault: true,
+     params: {conjunto: ceaf, sufixo: Expulsoes, dias_sondagem: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"}}
+  - {id: cepim, orgao: cgu, tipo: arquivo_direto, ativo: true, vault: true,
+     params: {conjunto: cepim, sufixo: CEPIM, dias_sondagem: 15,
+              url: "https://dadosabertos-download.cgu.gov.br/PortalDaTransparencia/saida/{conjunto}/{data}_{sufixo}.zip"}}
+  - id: pnae_repasses
+    orgao: fnde
+    tipo: dados_gov
+    ativo: true
+    vault: true
+    params:
+      nome_conjunto: "Programa Nacional de Alimentação Escolar (PNAE)"
+      recurso_contem: PNAE_Repasses_Alunos_Escolas_Atendidas
+  - id: sancoes_sem_procedimento_mec
+    orgao: correicao
+    tipo: painel_powerbi
+    ativo: true
+    vault: true
+    params:
+      url: https://centralpaineis.cgu.gov.br/visualizar/corregedorias
+      aba: Analítico
+      tabela: sanções sem procedimento
+      filtro_orgao: Ministério da Educação
+      nome_arquivo: sancoes_sem_procedimento_mec.xlsx
