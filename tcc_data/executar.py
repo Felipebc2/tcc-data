@@ -23,6 +23,8 @@ def executar_base(
         pasta = pasta_snapshot(raiz, fonte.orgao, agora)
         registros = ler(registro)
         mes = agora.strftime("%Y-%m")
+        # o registro lido antes desta execucao: os varios arquivos de uma mesma execucao nao contam
+        ja_no_mes = any(r.base == fonte.id and r.extraido_em[:7] == mes for r in registros)
         linhas = []
         for o in obtidos:
             sha = sha256_arquivo(o.caminho)
@@ -30,12 +32,12 @@ def executar_base(
             igual = hash_no_mes(registros + linhas, fonte.id, mes, sha)
             if igual:
                 arquivo, tamanho = igual.arquivo, igual.tamanho_bytes
-                obs = "sem mudança"
+                obs = f"{obs}; sem mudança" if obs else "sem mudança"
             else:
                 tamanho = o.caminho.stat().st_size
                 rel = o.caminho.relative_to(tmp)
                 destino = caminho_livre(pasta, rel.as_posix(), agora)
-                if destino != pasta / rel:
+                if ja_no_mes or destino != pasta / rel:
                     obs = f"{obs}; extração adicional" if obs else "extração adicional"
                 destino.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(o.caminho, destino)

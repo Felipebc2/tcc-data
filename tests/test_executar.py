@@ -83,6 +83,43 @@ def test_falha_no_meio_nao_deixa_rastro(tmp_path, monkeypatch):
     assert not (tmp_path / ".tmp/x").exists()
 
 
+def test_nome_novo_no_mesmo_mes_e_extracao_adicional(tmp_path, monkeypatch):
+    # a CGU poe a data no nome: a repeticao em 03/12 traz outro nome, sem colisao
+    for nome, c in [("20261202_CNEP.zip", "a"), ("20261203_CNEP.zip", "b")]:
+        def extrair(fonte, pasta, agora, nome=nome, c=c):
+            arq = pasta / nome
+            arq.write_text(c)
+            return [ArquivoObtido(arq, "u")]
+        monkeypatch.setitem(executar.EXTRATORES, "http", extrair)
+        rodar(tmp_path)
+    regs = ler(tmp_path / "reg.csv")
+    assert regs[0].observacao == ""
+    assert (regs[1].arquivo, regs[1].observacao) == ("cgu/2026-12/20261203_CNEP.zip", "extração adicional")
+
+
+def test_varios_arquivos_na_primeira_extracao_nao_sao_adicionais(tmp_path, monkeypatch):
+    def extrair(fonte, pasta, agora):
+        for n in ("a.zip", "a.csv"):
+            (pasta / n).write_text(n)
+        return [ArquivoObtido(pasta / "a.zip", "u"), ArquivoObtido(pasta / "a.csv", "u")]
+
+    monkeypatch.setitem(executar.EXTRATORES, "http", extrair)
+    rodar(tmp_path)
+    assert [r.observacao for r in ler(tmp_path / "reg.csv")] == ["", ""]
+
+
+def test_sem_mudanca_mantem_observacao_do_extrator(tmp_path, monkeypatch):
+    def extrair(fonte, pasta, agora):
+        arq = pasta / "x.csv"
+        arq.write_text("a")
+        return [ArquivoObtido(arq, "u", observacao="via página pública")]
+
+    monkeypatch.setitem(executar.EXTRATORES, "http", extrair)
+    rodar(tmp_path)
+    rodar(tmp_path)
+    assert ler(tmp_path / "reg.csv")[1].observacao == "via página pública; sem mudança"
+
+
 def test_terceira_extracao_mesmo_instante_nao_sobrescreve(tmp_path, monkeypatch):
     for c in "abc":
         usar(monkeypatch, c)
