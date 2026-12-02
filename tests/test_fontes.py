@@ -79,3 +79,10 @@ def test_cli_falha_em_uma_continua(tmp_path, monkeypatch, capsys):
     assert cli.main(["extrair", "--todas", "--registro", str(reg)]) == 1
     assert [r.base for r in ler(reg)] == ["b"]
     assert "a: quebrou" in capsys.readouterr().err
+
+
+def test_cli_tipo_sem_extrator_mensagem_clara(tmp_path, monkeypatch, capsys):
+    reg = preparar(tmp_path, monkeypatch)
+    monkeypatch.delitem(executar.EXTRATORES, "fake")
+    assert cli.main(["extrair", "--base", "a", "--registro", str(reg)]) == 1
+    assert "a: sem extrator registrado para o tipo 'fake'" in capsys.readouterr().err

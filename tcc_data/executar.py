@@ -12,6 +12,8 @@ from tcc_data.snapshot import caminho_livre, pasta_snapshot
 def executar_base(
     fonte: Fonte, raiz: Path, registro: Path, execucao: str, agora: datetime
 ) -> list[Extracao]:
+    if fonte.tipo not in EXTRATORES:
+        raise ExtracaoFalhou(f"sem extrator registrado para o tipo {fonte.tipo!r}")
     raiz = Path(raiz)
     tmp = raiz / ".tmp" / fonte.id
     shutil.rmtree(tmp, ignore_errors=True)
