@@ -14,6 +14,7 @@ O código (módulos, funções, mensagens, comandos) está em inglês, em camelC
 make up        # sobe o Airflow (constrói a imagem só na primeira vez)
 make build     # reconstrói a imagem depois de mudar código, Dockerfile ou dependências
 make watch     # abre o navegador e mostra o Selenium extraindo o painel (em .tmp, sem tocar no registro)
+make backup    # um zip por mês dos dados em backup/, para a cópia manual no Drive
 make status    # diz se o Airflow está ligado ("Airflow: up (healthy)") ou desligado
 make down      # desliga ao terminar
 make           # lista todos os comandos
@@ -43,7 +44,7 @@ de tarefas qual foi.
 - Pela linha de comando: `make runs` (execuções das três DAGs) e
   `docker compose exec airflow airflow tasks states-for-dag-run cguExtraction <run_id>`.
 - `make health` mostra o JSON de saúde do Airflow; `make logs` acompanha os logs.
-- O vault é montado em `/vault`; por padrão, a pasta Datasets do autor. Para outra pasta, defina
+- O vault é montado em `/vault`; por padrão, a pasta Datasets do vault do TCC. Para outra pasta, defina
   `TCC_VAULT_HOST_DIR` no `.env` (caminho no host); a pasta tem de existir, senão a subida falha.
 - A chave da API do dados.gov.br, quando houver, vai no `.env` como `DADOS_GOV_API_KEY=...`. O
   PNAE é baixado primeiro pelo endereço direto do FNDE (`fndeProduct` em `sources.yaml`); se falhar,
@@ -72,4 +73,20 @@ make test                                           # testes e lint
 
 ## Inventário da CGU
 
-`inventario/catalogo_portal_2026-12-02.csv` foi extraído da página de lista "download-de-dados" do Portal da Transparência, salva pelo autor em 02/12/2026 (slug, título e frequência oficial de atualização). `.venv/bin/python -m tcc_data cguInventory --output PATH` sonda o repositório de arquivos com as candidatas de `inventario/candidatas_cgu.yaml` (aceita `sufixo` ou lista `sufixos`).
+`inventario/catalogo_portal_2026-12-02.csv` foi extraído da página de lista "download-de-dados" do
+Portal da Transparência, salva manualmente em 02/12/2026 (slug, título e frequência oficial de
+atualização). `.venv/bin/python -m tcc_data cguInventory --output PATH` sonda o repositório de
+arquivos com as candidatas de `inventario/candidatas_cgu.yaml` (aceita `sufixo` ou lista `sufixos`).
+
+## Cópia de segurança
+
+`make backup` confere os hashes (`verify`) e grava em `backup/` (fora do git) um zip por mês,
+`tcc-data_AAAA-MM.zip`, com os arquivos brutos do mês na mesma estrutura do vault
+(`<orgao>/AAAA-MM/...`), uma cópia do registro e um `SHA256SUMS.txt`. Depois de baixar um zip,
+`sha256sum -c SHA256SUMS.txt` (na pasta extraída) confere os arquivos.
+
+## Documentação
+
+- [`docs/design.md`](docs/design.md): arquitetura, decisões, limitações e trade-offs atuais.
+- [`docs/history/`](docs/history/): o desenho e o plano de implementação originais (02/12/2026),
+  mantidos como registro histórico, com os nomes de código da época.
