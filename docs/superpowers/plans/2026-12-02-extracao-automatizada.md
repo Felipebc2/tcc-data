@@ -168,7 +168,7 @@ def test_falha_no_meio_nao_deixa_rastro(tmp_path): ...
 |---|---|---|---|
 | `ceis` | `cgu` | `arquivo_direto` | `conjunto: ceis`, `sufixo: CEIS` |
 | `cnep` | `cgu` | `arquivo_direto` | `conjunto: cnep`, `sufixo: CNEP` |
-| `ceaf` | `cgu` | `arquivo_direto` | `conjunto: ceaf`, `sufixo: Expulsoes` |
+| `ceaf` | `cgu` | `arquivo_direto` | `conjunto: ceaf`, `sufixo: CEAF` (ZIP `<data>_CEAF.zip`; o CSV dentro é `<data>_Expulsoes.csv`) |
 | `cepim` | `cgu` | `arquivo_direto` | `conjunto: cepim`, `sufixo: CEPIM` |
 | `pnae_repasses` | `fnde` | `dados_gov` | `nome_conjunto: "Programa Nacional de Alimentação Escolar (PNAE)"`, `recurso_contem: PNAE_Repasses_Alunos_Escolas_Atendidas` |
 | `sancoes_sem_procedimento_mec` | `correicao` | `painel_powerbi` | `url: https://centralpaineis.cgu.gov.br/visualizar/corregedorias`, `aba: Analítico`, `tabela: sanções sem procedimento`, `filtro_orgao: Ministério da Educação`, `nome_arquivo: sancoes_sem_procedimento_mec.xlsx` |

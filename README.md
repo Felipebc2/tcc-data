@@ -39,6 +39,9 @@ todos os arquivos registrados existem e têm o hash anotado:
 python -m tcc_data verificar --raiz dados
 ```
 
+A cópia do vault se confere do mesmo jeito:
+`python -m tcc_data verificar --raiz "<vault>/3. Efforts/TCC/Datasets"`.
+
 ## Uso manual (sem Airflow)
 
 ```bash

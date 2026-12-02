@@ -161,10 +161,10 @@ arquivo:
 As linhas de setembro e outubro de 2026 saem da tabela "Registro de obtenção" de [[Afazeres TCC]],
 com `modo = manual` e `execucao = registro retroativo`. Os ZIPs originais de outubro da CGU também
 entram: os hashes estão no parágrafo "SHA-256 dos ZIPs originais de outubro" de [[Afazeres TCC]],
-logo depois dos achados de acesso. Esses ZIPs foram renomeados ao serem guardados em
-`cgu/2026-10/zip/` (o do CEAF, por exemplo, está como `20261026_CEAF.zip`, e não com o nome
-`..._Expulsoes.zip` da fonte); a `observacao` registra isso. As linhas de setembro têm só a data,
-sem hora, e entram assim.
+logo depois dos achados de acesso. Esses ZIPs foram guardados em `cgu/2026-10/zip/`; a
+`observacao` registra isso. O ZIP do CEAF se chama `<data>_CEAF.zip` na fonte (por exemplo,
+`20261026_CEAF.zip`); só o CSV dentro dele é que se chama `<data>_Expulsoes.csv`. As linhas de
+setembro têm só a data, sem hora, e entram assim.
 
 **Segunda extração no mesmo mês (decisão do Claude, a conferir).** A versão do mês é a primeira
 extração bem-sucedida, a do dia 1º. Uma extração posterior no mesmo mês com o mesmo hash só gera
@@ -193,6 +193,11 @@ fora do git.
 
 **Verificação no GitHub Actions.** A cada push: lint, os testes dos extratores com as respostas
 HTTP simuladas, a importação das DAGs sem erro e a validação do formato do registro.
+
+**Achados (02/12/2026).** A CGU substitui, no mesmo dia, o arquivo de mesma data: o
+`20261202_CEIS.zip` tinha 3.396.023 bytes às 13:01 e 3.438.997 bytes por volta de 13:37. O nome
+do arquivo não identifica o conteúdo; só o hash identifica. As exportações do Power BI também não
+são reprodutíveis byte a byte (duas exportações iguais dão hashes diferentes).
 
 ## Fica para quem construir
 
